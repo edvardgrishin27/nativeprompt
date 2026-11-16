@@ -14,24 +14,24 @@ Connect an MCP client to https://platform.claude.com/docs/mcp (Streamable HTTP t
 
 ## SDK versions
 
-The latest version of each Claude Platform SDK and of the ant CLI is at https://platform.claude.com/docs/sdk-versions.json, as JSON.
+The latest version of each Anthropic SDK and of the ant CLI is at https://platform.claude.com/docs/sdk-versions.json, as JSON.
 
 ## Available Languages on Website
 
 The full documentation is available in the following languages on https://platform.claude.com/docs:
 
-- English (en) - 900 pages - /docs - Content included below
-- German (Deutsch) (de) - 320 pages - /docs/de - Visit website for content
-- Spanish (Español) (es) - 320 pages - /docs/es - Visit website for content
-- French (Français) (fr) - 320 pages - /docs/fr - Visit website for content
-- Italian (Italiano) (it) - 320 pages - /docs/it - Visit website for content
-- Japanese (日本語) (ja) - 320 pages - /docs/ja - Visit website for content
-- Korean (한국어) (ko) - 320 pages - /docs/ko - Visit website for content
-- Portuguese (Português) (pt-BR) - 320 pages - /docs/pt-BR - Visit website for content
-- Russian (Русский) (ru) - 320 pages - /docs/ru - Visit website for content
-- Chinese Simplified (简体中文) (zh-CN) - 320 pages - /docs/zh-CN - Visit website for content
-- Chinese Traditional (繁體中文) (zh-TW) - 320 pages - /docs/zh-TW - Visit website for content
-- Indonesian (Bahasa Indonesia) (id) - 320 pages - /docs/id - Visit website for content
+- English (en) - 916 pages - /docs - Content included below
+- German (Deutsch) (de) - 336 pages - /docs/de - Visit website for content
+- Spanish (Español) (es) - 336 pages - /docs/es - Visit website for content
+- French (Français) (fr) - 336 pages - /docs/fr - Visit website for content
+- Italian (Italiano) (it) - 336 pages - /docs/it - Visit website for content
+- Japanese (日本語) (ja) - 336 pages - /docs/ja - Visit website for content
+- Korean (한국어) (ko) - 336 pages - /docs/ko - Visit website for content
+- Portuguese (Português) (pt-BR) - 336 pages - /docs/pt-BR - Visit website for content
+- Russian (Русский) (ru) - 336 pages - /docs/ru - Visit website for content
+- Chinese Simplified (简体中文) (zh-CN) - 336 pages - /docs/zh-CN - Visit website for content
+- Chinese Traditional (繁體中文) (zh-TW) - 336 pages - /docs/zh-TW - Visit website for content
+- Indonesian (Bahasa Indonesia) (id) - 336 pages - /docs/id - Visit website for content
 
 ---
 
@@ -61,12 +61,13 @@ The full documentation is available in the following languages on https://platfo
 - [Browser use tool](https://platform.claude.com/docs/en/agents-and-tools/tool-use/browser-use-tool.md)
 - [Build an orchestration mode](https://platform.claude.com/docs/en/build-with-claude/mid-conversation-effort-example.md)
 - [Cache diagnostics](https://platform.claude.com/docs/en/build-with-claude/cache-diagnostics.md)
+- [Change tools or instructions](https://platform.claude.com/docs/en/build-with-claude/preserved-thinking/change-tools-or-instructions.md) - Change tools or instructions without failing the prefix check
 - [Citations](https://platform.claude.com/docs/en/build-with-claude/citations.md)
-- [Amazon Bedrock (Opus 4.7 and later)](https://platform.claude.com/docs/en/build-with-claude/claude-in-amazon-bedrock.md) - Claude in Amazon Bedrock (Opus 4.7 and later)
+- [Amazon Bedrock (mantle)](https://platform.claude.com/docs/en/build-with-claude/claude-in-amazon-bedrock.md) - Claude in Amazon Bedrock (bedrock-mantle)
 - [Microsoft Foundry](https://platform.claude.com/docs/en/build-with-claude/claude-in-microsoft-foundry.md) - Claude in Microsoft Foundry
 - [Anthropic-managed](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed.md) - Claude Models on Google Cloud (Anthropic managed)
 - [Google-managed](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/google-managed.md) - Claude Models on Google Cloud (Google managed)
-- [Amazon Bedrock (Opus 4.6 and earlier)](https://platform.claude.com/docs/en/build-with-claude/claude-on-amazon-bedrock-legacy.md) - Claude on Amazon Bedrock (Opus 4.6 and earlier)
+- [Amazon Bedrock (runtime)](https://platform.claude.com/docs/en/build-with-claude/claude-on-amazon-bedrock-legacy.md) - Claude on Amazon Bedrock (bedrock-runtime)
 - [Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws.md)
 - [Code execution tool](https://platform.claude.com/docs/en/agents-and-tools/tool-use/code-execution-tool.md)
 - [Keep thinking blocks valid](https://platform.claude.com/docs/en/build-with-claude/compaction-thinking-blocks.md) - Compaction and preserved thinking
@@ -82,13 +83,14 @@ The full documentation is available in the following languages on https://platfo
 - [Define tools](https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools.md)
 - [Deploy with Docker Compose](https://platform.claude.com/docs/en/agents-and-tools/mcp-tunnels/deploy-compose.md) - Deploy MCP tunnels with Docker Compose
 - [Deploy with Helm](https://platform.claude.com/docs/en/agents-and-tools/mcp-tunnels/deploy-helm.md) - Deploy MCP tunnels with Helm
-- [Effort](https://platform.claude.com/docs/en/build-with-claude/effort.md)
+- [Overview](https://platform.claude.com/docs/en/build-with-claude/effort.md) - Effort
 - [Embeddings](https://platform.claude.com/docs/en/build-with-claude/embeddings.md)
 - [Extended thinking (legacy)](https://platform.claude.com/docs/en/build-with-claude/extended-thinking.md) - Extended thinking
 - [Fallback credit](https://platform.claude.com/docs/en/build-with-claude/fallback-credit.md)
 - [Fast mode](https://platform.claude.com/docs/en/build-with-claude/fast-mode.md)
 - [Files API](https://platform.claude.com/docs/en/build-with-claude/files.md)
 - [Fine-grained tool streaming](https://platform.claude.com/docs/en/agents-and-tools/tool-use/fine-grained-tool-streaming.md)
+- [Fix the 400 error](https://platform.claude.com/docs/en/build-with-claude/preserved-thinking/fix-bound-to-a-different-conversation.md) - Fix a thinking block bound to a different conversation
 - [Get your API key](https://platform.claude.com/docs/en/get-api-key.md) - Get your Claude API key
 - [Streaming refusals](https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/handle-streaming-refusals.md) - Handle streaming refusals
 - [Handle tool calls](https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls.md)
@@ -104,7 +106,9 @@ The full documentation is available in the following languages on https://platfo
 - [Multilingual support](https://platform.claude.com/docs/en/build-with-claude/multilingual-support.md)
 - [Parallel tool use](https://platform.claude.com/docs/en/agents-and-tools/tool-use/parallel-tool-use.md)
 - [PDF support](https://platform.claude.com/docs/en/build-with-claude/pdf-support.md)
-- [Preserved thinking](https://platform.claude.com/docs/en/build-with-claude/preserved-thinking.md)
+- [Per-message effort (beta)](https://platform.claude.com/docs/en/build-with-claude/effort-per-message.md) - Per-message effort
+- [Prefix checks](https://platform.claude.com/docs/en/build-with-claude/preserved-thinking/prefix-checks.md) - Prefix checks on thinking blocks
+- [Overview](https://platform.claude.com/docs/en/build-with-claude/preserved-thinking.md) - Preserved thinking
 - [Programmatic tool calling](https://platform.claude.com/docs/en/agents-and-tools/tool-use/programmatic-tool-calling.md)
 - [Prompt caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching.md)
 - [Refusals and fallback](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback.md)
@@ -143,18 +147,26 @@ The full documentation is available in the following languages on https://platfo
 
 - [Overview](https://platform.claude.com/docs/en/managed-agents/overview.md) - Claude Managed Agents overview
 - [Quickstart](https://platform.claude.com/docs/en/managed-agents/quickstart.md) - Get started with Claude Managed Agents
+- [Quickstart](https://platform.claude.com/docs/en/managed-agents/self-hosted/quickstart.md) - Get started with self-hosted Claude Managed Agents
 - [Access GitHub](https://platform.claude.com/docs/en/managed-agents/github.md) - Accessing GitHub
 - [Attach and download files](https://platform.claude.com/docs/en/managed-agents/files.md) - Adding files
+- [Agent identity and credentials](https://platform.claude.com/docs/en/managed-agents/self-hosted/agent-identity.md)
 - [Authenticate with vaults](https://platform.claude.com/docs/en/managed-agents/vaults.md)
 - [Build in Console](https://platform.claude.com/docs/en/managed-agents/onboarding.md)
+- [Call the API](https://platform.claude.com/docs/en/managed-agents/self-hosted/call-the-api.md) - Call the API on a self-hosted server
 - [Choose an environment](https://platform.claude.com/docs/en/managed-agents/choosing-an-environment.md) - Choosing an agent environment
 - [Cloud environment setup](https://platform.claude.com/docs/en/managed-agents/environments.md)
 - [Cloud sandbox reference](https://platform.claude.com/docs/en/managed-agents/cloud-sandboxes-reference.md)
+- [Configuration reference](https://platform.claude.com/docs/en/managed-agents/self-hosted/configuration-reference.md)
 - [Custom tools and MCP servers](https://platform.claude.com/docs/en/managed-agents/self-hosted-sandboxes-custom-tools.md) - Custom tools in self-hosted sandboxes
+- [Data and access](https://platform.claude.com/docs/en/managed-agents/self-hosted-data-and-access.md) - Data and access in self-hosted Claude Managed Agents
 - [Define outcomes](https://platform.claude.com/docs/en/managed-agents/define-outcomes.md)
 - [Agent setup](https://platform.claude.com/docs/en/managed-agents/agent-setup.md) - Define your agent
+- [Deploy on Kubernetes](https://platform.claude.com/docs/en/managed-agents/self-hosted/kubernetes.md)
 - [Deploy workers](https://platform.claude.com/docs/en/managed-agents/self-hosted-sandboxes-workers.md) - Deploy self-hosted workers
+- [Differences from hosted](https://platform.claude.com/docs/en/managed-agents/self-hosted/differences.md) - Differences from the hosted service
 - [Dreams](https://platform.claude.com/docs/en/managed-agents/dreams.md)
+- [Inference provider](https://platform.claude.com/docs/en/managed-agents/self-hosted/inference-provider.md)
 - [Inspect and track usage](https://platform.claude.com/docs/en/managed-agents/session-observability.md) - Inspect sessions and track usage
 - [MCP connector](https://platform.claude.com/docs/en/managed-agents/mcp-connector.md)
 - [Memory stores](https://platform.claude.com/docs/en/managed-agents/self-hosted-sandboxes-memory.md) - Memory stores in self-hosted sandboxes
@@ -170,16 +182,20 @@ The full documentation is available in the following languages on https://platfo
 - [Secure your deployment](https://platform.claude.com/docs/en/managed-agents/secure-deployment.md) - Secure your Managed Agents deployment
 - [Security model](https://platform.claude.com/docs/en/managed-agents/self-hosted-sandboxes-security.md)
 - [Risks and boundaries](https://platform.claude.com/docs/en/managed-agents/secure-deployment-risks.md) - Security risks and sandbox boundaries
+- [Overview](https://platform.claude.com/docs/en/managed-agents/self-hosted.md) - Self-hosted Claude Managed Agents
 - [Overview and quickstart](https://platform.claude.com/docs/en/managed-agents/self-hosted-sandboxes.md) - Self-hosted sandboxes
 - [Worker reference](https://platform.claude.com/docs/en/managed-agents/self-hosted-sandboxes-reference.md) - Self-hosted worker reference
 - [Session budgets](https://platform.claude.com/docs/en/managed-agents/budgets.md)
 - [Session event stream](https://platform.claude.com/docs/en/managed-agents/events-and-streaming.md)
 - [Session operations](https://platform.claude.com/docs/en/managed-agents/session-operations.md)
 - [Session threads](https://platform.claude.com/docs/en/managed-agents/session-threads.md)
+- [Single sign-on](https://platform.claude.com/docs/en/managed-agents/self-hosted/configure.md)
 - [Agent Skills](https://platform.claude.com/docs/en/managed-agents/skills.md) - Skills
 - [Start a session](https://platform.claude.com/docs/en/managed-agents/sessions.md)
 - [Subscribe to webhooks](https://platform.claude.com/docs/en/managed-agents/webhooks.md)
 - [Tools](https://platform.claude.com/docs/en/managed-agents/tools.md)
+- [Upgrade](https://platform.claude.com/docs/en/managed-agents/self-hosted/upgrade.md) - Upgrade self-hosted Claude Managed Agents
+- [Console](https://platform.claude.com/docs/en/managed-agents/self-hosted/console.md) - Use the console on your server
 - [Memory stores](https://platform.claude.com/docs/en/managed-agents/memory.md) - Using agent memory
 - [Workflow runs](https://platform.claude.com/docs/en/managed-agents/workflow-runs.md)
 
@@ -228,8 +244,8 @@ The full documentation is available in the following languages on https://platfo
 - [AWS KMS](https://platform.claude.com/docs/en/manage-claude/cmek-aws-kms.md) - Set up CMEK with AWS KMS
 - [Azure Key Vault](https://platform.claude.com/docs/en/manage-claude/cmek-azure-key-vault.md) - Set up CMEK with Azure Key Vault
 - [Google Cloud KMS](https://platform.claude.com/docs/en/manage-claude/cmek-google-cloud-kms.md) - Set up CMEK with Google Cloud KMS
+- [Get Anthropic SDK spans](https://platform.claude.com/docs/en/manage-claude/opentelemetry/sdk.md) - Set up OpenTelemetry with the Anthropic SDK
 - [Get Claude API spans](https://platform.claude.com/docs/en/manage-claude/opentelemetry/api.md) - Set up OpenTelemetry with the Claude API
-- [Get Claude SDK spans](https://platform.claude.com/docs/en/manage-claude/opentelemetry/sdk.md) - Set up OpenTelemetry with the Claude SDK
 - [Set up the Compliance API](https://platform.claude.com/docs/en/manage-claude/compliance-api-access.md)
 - [Spend Limits API](https://platform.claude.com/docs/en/manage-claude/spend-limits-api.md)
 - [Troubleshooting](https://platform.claude.com/docs/en/manage-claude/cmek-troubleshooting.md) - Troubleshoot CMEK
@@ -365,6 +381,7 @@ The full documentation is available in the following languages on https://platfo
 ### API reference
 
 - [Features overview](https://platform.claude.com/docs/en/api/overview.md) - API overview
+- [API versions](https://platform.claude.com/docs/en/api/versioning.md)
 - [Beta headers](https://platform.claude.com/docs/en/api/beta-headers.md)
 - [Errors](https://platform.claude.com/docs/en/api/errors.md) - Claude API errors
 - [AWS IAM actions](https://platform.claude.com/docs/en/api/claude-platform-on-aws-iam-actions.md) - IAM actions for Claude Platform on AWS
@@ -376,7 +393,6 @@ The full documentation is available in the following languages on https://platfo
 - [Service tiers](https://platform.claude.com/docs/en/api/service-tiers.md)
 - [Supported regions](https://platform.claude.com/docs/en/api/supported-regions.md)
 - [Trigger a routine](https://platform.claude.com/docs/en/api/claude-code/routines-fire.md) - Trigger a routine through the API
-- [Versions](https://platform.claude.com/docs/en/api/versioning.md)
 
 ### Claude API skill
 
