@@ -1,4 +1,4 @@
-# Modes and Commands
+# Modes and commands
 
 The TUI has pager-local slash commands, plus a smaller set provided by `xai-grok-shell`. User-invocable skills also appear as slash commands.
 
@@ -50,7 +50,7 @@ Use `/context` to check current context usage.
 | `/plan [description]` | Enter plan mode |
 | `/view-plan` | View the current plan |
 | `/btw <question>` | Ask a side question without interrupting |
-| `/loop [interval] <prompt>` | Run a prompt on a recurring interval — see [Background Tasks](/build/features/background-tasks) |
+| `/loop [interval] <prompt>` | Run a prompt on a recurring interval—see [Background Tasks](/build/features/background-tasks) |
 | `/imagine <prompt>` | Generate an image from a text description |
 | `/imagine-video <prompt>` | Generate a video from a text description |
 | `/tasks` | List background tasks, subagents, and scheduled tasks |
@@ -83,13 +83,13 @@ Use `/context` to check current context usage.
 | `/skills` | Open the unified extensions modal at the Skills tab |
 | `/mcps` (alias `/connectors`) | Open the unified extensions modal at the MCP tab |
 
-`/hooks`, `/plugins`, `/marketplace`, `/skills`, and `/mcps` all open the same extensions modal — they just pre-select a tab. A few commands appear only when their feature is available (for example `/imagine` and `/loop`).
+`/hooks`, `/plugins`, `/marketplace`, `/skills`, and `/mcps` all open the same extensions modal—they pre-select a tab. A few commands appear only when their feature is available (for example `/imagine` and `/loop`).
 
 ## Shell-provided commands
 
 | Command | What it does |
 | ------- | ------------ |
-| `/goal <objective>` | Work toward an objective until it is verified complete — see [Goals](#goals) |
+| `/goal <objective>` | Work toward an objective until it is verified complete—see [Goals](#goals) |
 | `/flush` | Flush conversation memory to disk now |
 | `/memory` (alias `/mem`) | Browse, view, and manage your memories |
 | `/dream` | Run memory consolidation |
