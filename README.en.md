@@ -86,10 +86,10 @@ not send your prompt to the network.
 You need Python 3.9 or newer. There are no other dependencies.
 
 ```bash
-pipx install git+https://github.com/edvardgrishin27/nativeprompt
+pipx install nativeprompt
 ```
 
-The PyPI package (`pipx install nativeprompt`) can be older than the GitHub version.
+To get the latest version from GitHub: `pipx install git+https://github.com/edvardgrishin27/nativeprompt`.
 
 ## Quick start
 

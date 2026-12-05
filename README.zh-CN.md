@@ -76,10 +76,10 @@ flowchart TD
 需要 Python 3.9 或更高版本，没有其他依赖。
 
 ```bash
-pipx install git+https://github.com/edvardgrishin27/nativeprompt
+pipx install nativeprompt
 ```
 
-PyPI 上的版本（`pipx install nativeprompt`）可能比 GitHub 旧。
+从 GitHub 安装最新版本：`pipx install git+https://github.com/edvardgrishin27/nativeprompt`。
 
 ## 快速开始
 

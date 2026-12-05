@@ -84,10 +84,10 @@ flowchart TD
 Нужен Python 3.9 или новее. Внешних зависимостей нет.
 
 ```bash
-pipx install git+https://github.com/edvardgrishin27/nativeprompt
+pipx install nativeprompt
 ```
 
-Версия на PyPI (`pipx install nativeprompt`) может отставать от GitHub.
+Свежая версия прямо с GitHub: `pipx install git+https://github.com/edvardgrishin27/nativeprompt`.
 
 ## Быстрый старт
 
