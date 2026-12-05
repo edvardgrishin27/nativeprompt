@@ -52,15 +52,14 @@ Claude Code · Codex · Gemini CLI · Antigravity · DeepSeek Harness · Grok ·
 ## 工作原理
 
 ```mermaid
-flowchart LR
-    P["你的提示词"] --> D{"哪个模型？<br/>在哪个环境？"}
-    D --> R["模型厂商规则<br/>rules/*.json"]
-    D --> S["环境规则<br/>Antigravity、DeepSeek Harness"]
-    R --> F["发现的问题<br/>附文档链接"]
+flowchart TD
+    P["你的提示词"] --> D{"哪个模型，在哪个环境"}
+    D --> R["模型厂商规则"]
+    D --> S["环境规则：Antigravity、DeepSeek Harness"]
+    R --> F["发现的问题，附文档链接"]
     S --> F
-    F --> I["改进后的提示词<br/>带 ‹…› 占位符"]
-    S --> H["启动命令<br/>/plan、/goal、/swarm"]
-    R --> E["推理强度<br/>依据厂商表格"]
+    F --> I["改进后的提示词，带占位符"]
+    D --> H["启动命令和推理强度"]
 ```
 
 1. **识别模型。** 读取 `--model`；如果没有，就查找 Claude Code 或 Codex 的会话信息、环境变量和配置文件。
@@ -135,11 +134,11 @@ nativeprompt rules
 ## 规则如何保持最新
 
 ```mermaid
-flowchart LR
-    V["厂商修改文档"] --> U["nativeprompt update<br/>CI 每周运行"]
-    U --> D["逐页文本差异"]
-    D --> H["人工对照来源<br/>核对规则"]
-    H --> W["update --write<br/>记录快照"]
+flowchart TD
+    V["厂商修改文档"] --> U["nativeprompt update，CI 每周运行"]
+    U --> C["逐页文本差异"]
+    C --> H["人工对照来源核对规则"]
+    H --> W["update --write 记录快照"]
 ```
 
 工具监控 68 个文档页面。页面一旦变化，CI 检查就会失败并显示具体改动。规则由人工更新，

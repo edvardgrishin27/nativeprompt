@@ -57,15 +57,14 @@ the rules of 7 model families. It compares them with the vendor documentation ea
 ## How it works
 
 ```mermaid
-flowchart LR
-    P["Your prompt"] --> D{"Which model?<br/>Which environment?"}
-    D --> R["Model vendor rules<br/>rules/*.json"]
-    D --> S["Environment rules<br/>Antigravity, DeepSeek Harness"]
-    R --> F["Findings<br/>with links to the docs"]
+flowchart TD
+    P["Your prompt"] --> D{"Which model, which environment"}
+    D --> R["Model vendor rules"]
+    D --> S["Environment rules: Antigravity, DeepSeek Harness"]
+    R --> F["Findings with links to the docs"]
     S --> F
-    F --> I["Improved prompt<br/>with ‹…› placeholders"]
-    S --> H["Launch command<br/>/plan, /goal, /swarm"]
-    R --> E["Effort level<br/>from the vendor tables"]
+    F --> I["Improved prompt with placeholders"]
+    D --> H["Launch command and effort level"]
 ```
 
 1. **The tool finds the model.** It reads `--model`. If you do not give it, the tool reads the
@@ -147,11 +146,11 @@ Antigravity.
 ## How the rules stay current
 
 ```mermaid
-flowchart LR
-    V["The vendor changes<br/>the documentation"] --> U["nativeprompt update<br/>each week in CI"]
-    U --> D["Text difference<br/>for each page"]
-    D --> H["A person compares<br/>the rules with the source"]
-    H --> W["update --write<br/>records the snapshot"]
+flowchart TD
+    V["The vendor changes the documentation"] --> U["nativeprompt update each week in CI"]
+    U --> C["Text difference for each page"]
+    C --> H["A person compares the rules with the source"]
+    H --> W["update --write records the snapshot"]
 ```
 
 The tool monitors 68 documentation pages. When a page changes, the CI check fails. It shows the
