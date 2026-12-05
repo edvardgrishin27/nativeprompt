@@ -1,18 +1,22 @@
-# Modes and Commands
+# Modes and commands
 
 The TUI has pager-local slash commands, plus a smaller set provided by `xai-grok-shell`. User-invocable skills also appear as slash commands.
 
-In the TUI, `Shift+Tab` cycles session modes. For the full key reference, see [Keyboard Shortcuts](/build/keyboard-shortcuts).
+In the TUI, `Shift+Tab` cycles session modes: Agent → Plan → Ask → Auto (when available) → Always-approve. For the full key reference, see [Keyboard Shortcuts](/build/keyboard-shortcuts).
 
 ## Modes
 
 ### Plan
 
-Plan mode is planning first: only the session plan file can be edited until you approve. That file-edit gate is independent of the permission mode (ask, auto, or always-approve). Enter with `/plan [description]` or `Shift+Tab`, and reopen a plan with `/view-plan`. See [Plan Mode](/build/features/plan-mode).
+Plan mode is planning first: only Markdown files can be edited until you approve. That file-edit gate is independent of the permission mode (ask, auto, or always-approve). Enter with `/plan [description]` or `Shift+Tab`, and reopen a plan with `/view-plan`. See [Plan Mode](/build/features/plan-mode).
+
+### Ask
+
+Ask mode answers questions about your code without changing it. Grok can read and search the project, call MCP tools, and start [subagents](/build/features/subagents). File edits, deletes, and shell commands are refused, for subagents too, and neither auto nor always-approve lifts that. MCP tools are not restricted, so one that writes to an outside service can still run under your [permissions](/build/features/permissions). Enter and leave with `Shift+Tab`; status shows `ask`. Ask mode is separate from the Ask permission mode, which prompts before a tool call runs.
 
 ### Auto
 
-Auto uses a classifier to auto-approve safe tools; dangerous ones may still prompt. Toggle with `/auto` or `Shift+Tab` when the feature is enabled. Full mode table: [Permissions](/build/features/permissions).
+Auto uses a classifier to auto-approve safe tools; dangerous ones may still prompt. Toggle with `/auto-review` or `Shift+Tab` when the feature is enabled. Full mode table: [Permissions](/build/features/permissions).
 
 ### Always-approve
 
@@ -46,17 +50,17 @@ Use `/context` to check current context usage.
 | `/model <name>` (alias `/m`) | Switch the active model |
 | `/effort` | Set reasoning effort for the current model |
 | `/always-approve` | Toggle always-approve mode |
-| `/auto` | Toggle auto mode (classifier; when feature enabled) |
+| `/auto-review` | Toggle auto mode (classifier; when feature enabled) |
 | `/plan [description]` | Enter plan mode |
 | `/view-plan` | View the current plan |
 | `/btw <question>` | Ask a side question without interrupting |
-| `/loop [interval] <prompt>` | Run a prompt on a recurring interval — see [Background Tasks](/build/features/background-tasks) |
+| `/loop [interval] <prompt>` | Run a prompt on a recurring interval—see [Background Tasks](/build/features/background-tasks) |
 | `/imagine <prompt>` | Generate an image from a text description |
 | `/imagine-video <prompt>` | Generate a video from a text description |
 | `/tasks` | List background tasks, subagents, and scheduled tasks |
 | `/create-workflow [description]` | Author and save a new workflow |
-| `/workflow <name> [args]` | Launch a saved workflow, or `pause` / `resume` / `stop` / `save` a run |
-| `/workflows` | Open the live workflow run dashboard (fullscreen) |
+| `/workflow <name> [args]` | Start a workflow, list this session's runs with `runs`, or `stop` or `resume` a run |
+| `/workflows` | Browse the workflows Grok found |
 | `/deep-research <query>` | Run a background research workflow |
 | `/queue` | List the prompts queued behind the running turn |
 | `/dashboard` | Open the [Agent Dashboard](/build/features/dashboard) |
@@ -72,6 +76,8 @@ Use `/context` to check current context usage.
 | `/personas` | Manage personas |
 | `/remember <note>` | Save a memory note |
 | `/import-claude` | Open the Claude settings import modal |
+| `/resume-claude [session]` | Continue from a Claude Code session: the newest one for this folder, or one you name by description or ID |
+| `/resume-codex [session]` | Continue from a recent Codex session, the same way |
 | `/feedback [text]` | Send feedback about the current session |
 | `/release-notes` (alias `/changelog`) | View release notes for the current version |
 | `/usage` | View credit usage or manage billing |
@@ -83,13 +89,13 @@ Use `/context` to check current context usage.
 | `/skills` | Open the unified extensions modal at the Skills tab |
 | `/mcps` (alias `/connectors`) | Open the unified extensions modal at the MCP tab |
 
-`/hooks`, `/plugins`, `/marketplace`, `/skills`, and `/mcps` all open the same extensions modal — they just pre-select a tab. A few commands appear only when their feature is available (for example `/imagine` and `/loop`).
+`/hooks`, `/plugins`, `/marketplace`, `/skills`, and `/mcps` all open the same extensions modal—they pre-select a tab. A few commands appear only when their feature is available (for example `/imagine` and `/loop`).
 
 ## Shell-provided commands
 
 | Command | What it does |
 | ------- | ------------ |
-| `/goal <objective>` | Work toward an objective until it is verified complete — see [Goals](#goals) |
+| `/goal <objective>` | Work toward an objective until it is verified complete—see [Goals](#goals) |
 | `/flush` | Flush conversation memory to disk now |
 | `/memory` (alias `/mem`) | Browse, view, and manage your memories |
 | `/dream` | Run memory consolidation |
@@ -107,12 +113,12 @@ If names collide, use the qualified form, such as `/local:commit`.
 ### How it works
 
 * **After every round**, Grok checks its progress and decides whether to keep working, stop because it needs something from you, or treat the goal as done.
-* **When the goal looks done**, a panel of reviewer subagents checks the work against the evidence. The goal is marked complete only when most of them agree.
-* **If the reviewers find gaps**, Grok keeps working on them. If it gets stuck on the same gaps, it pauses and shows you what's missing.
+* **When the goal looks done**, Grok audits its own work against the objective before it marks the goal complete.
+* **If the goal stalls** for several rounds in a row, it pauses. `/goal resume` continues it.
 
 ### Writing a good goal
 
-Say what "done" looks like, so the reviewers have something concrete to check.
+Say what "done" looks like, so there is something concrete to check the work against.
 
 ```text
 /goal [objective]. Keep going until [verifiable end state].
@@ -127,36 +133,37 @@ Say what "done" looks like, so the reviewers have something concrete to check.
 **Strong:** clear finish line and limits.
 
 ```text
-/goal Migrate the auth module to the new API, verified by the auth test suite passing, without changing public endpoints.
+/goal Migrate auth to the new API until tests pass; keep public endpoints.
 ```
 
 ### Commands
 
 | Command | What it does |
 | ------- | ------------ |
-| `/goal <objective>` | Start a goal. Add `--budget <tokens>` to cap the tokens it may spend. |
+| `/goal <objective>` | Start a goal. |
 | `/goal` or `/goal status` | Show the goal, its status, tokens used, and time elapsed. |
-| `/goal pause` | Pause the goal. |
+| `/goal pause` | Pause the goal. A goal can't be removed, so this is how you stop one. |
 | `/goal resume` | Continue a paused goal. |
-| `/goal clear` | Remove the goal. |
 
 ## Workflows
 
-Workflows orchestrate a bounded set of [subagents](/build/features/subagents) in the background: fan out work, verify, then return a result. They are on by default.
+Workflows orchestrate a bounded set of [subagents](/build/features/subagents) in the background: fan out work, verify, then return a result. They are on by default. A workflow is a JavaScript module. When you start a Rhai workflow (`.rhai`) by name, Grok converts it to a `.js` file beside it and starts that. If the start sets an agent budget under 1,024, Grok only converts it; run the command again to start it.
 
-Create one with `/create-workflow` and describe what it should do. Grok asks about fan-out, verification, and scope, then authors, smoke-checks, and saves the file as `.grok/workflows/<name>.rhai` in the project, or `~/.grok/workflows/<name>.rhai` for every project.
+Create one with `/create-workflow` and describe what it should do. Grok saves the file as `.grok/workflows/<name>.js` in the project, or `~/.grok/workflows/<name>.js` for every project.
 
 ```text
 /create-workflow Review the current branch for bugs, then verify each finding
 ```
 
-Launch a saved workflow with `/workflow <name>` (optional JSON args) or `/<name>`. `/workflows` is the live run dashboard in the fullscreen TUI; it lists active and retained runs, not saved files.
+Start a workflow with `/<name>` or `/workflow <name>`, followed by plain text or a JSON object. `/workflows` lists the workflows Grok found, and `/workflow runs` shows this session's runs, running and finished.
 
 ```text
-/workflow review-changes {"target":"origin/main...HEAD"}
-/workflow pause review-changes
-/workflow resume review-changes
-/workflow stop review-changes-2
+/workflow review-changes --agent-budget 32 {"target":"origin/main...HEAD"}
+/workflow runs
+/workflow resume review-changes --agent-budget 64
+/workflow stop review-changes
 ```
+
+`/workflow stop <run>` ends a run for good, and runs can't be paused. `/workflow resume` continues only a run that paused at its agent budget (set with `--agent-budget N` when you start the workflow), and takes a higher budget.
 
 `/deep-research <query>` starts a built-in research workflow. Disable the feature with `[workflows] enabled = false` in `~/.grok/config.toml`, or `GROK_WORKFLOWS=0`.

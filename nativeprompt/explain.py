@@ -110,6 +110,9 @@ def build_meta(prompt, target, shape, findings, applied):
         "tool_version": __version__,
         "family": target["family"],
         "rules_version": правила.get("rules_version") or _НЕТ_ДАННЫХ,
+        # Среда меняет набор правил (у Antigravity свой файл правил проекта),
+        # поэтому без неё отчёт не воспроизвести.
+        "surface": catalog.surface_of(target["family"], target.get("surface_id")) or _НЕТ_ДАННЫХ,
         "docs_snapshot": _дата_снимка_доков(),
         "generation": target.get("generation") or _НЕТ_ДАННЫХ,
         "generation_source": target.get("generation_source") or _НЕТ_ДАННЫХ,
@@ -120,7 +123,7 @@ def build_meta(prompt, target, shape, findings, applied):
     }
 
 
-def build_report(prompt, model=None, target=None):
+def build_report(prompt, model=None, target=None, surface=None):
     """Один вызов: детект модели → разбор → харнесс → перепись → мета-промпт.
 
     `target` — уже разрешённая модель. Передан — `detect.resolve` не зовём
@@ -143,6 +146,12 @@ def build_report(prompt, model=None, target=None):
     prompt = normalize_prompt(prompt)
     if target is None:
         target = _detect.resolve(model)
+    # Среда запуска (`--cli antigravity`) — свойство цели, а не отдельный
+    # параметр каждого шага: тогда её одинаково видят разбор, харнесс, уровень
+    # усилий, мета-промпт и самопроверка, которая гоняет отчёт второй раз.
+    if surface:
+        sid = catalog.surface_for(surface) or surface
+        target = dict(target, surface_id=sid, cli=catalog.load_surface(sid)["display"])
     report = {"original": prompt, "target": target}
     if not target.get("family"):
         # Карточки воспроизводимости у такого отчёта нет намеренно: без
@@ -486,7 +495,7 @@ def render_effort(e):
         if оговорка:
             out.append(_wrap(оговорка, indent="  ", first="  "))
     последний = e["source"]
-    for доп in (e.get("model_note"), e.get("caution")):
+    for доп in (e.get("model_note"), e.get("caution"), e.get("surface_note")):
         if доп:
             out.append(_wrap(доп["text"], indent="  ", first="  "))
             # Та же ссылка второй строкой подряд ничего не сообщает.

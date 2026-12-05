@@ -1,0 +1,233 @@
+{
+  "note": "Среды запуска, которые работают с моделями разных вендоров. Правила промптинга дают модели (rules/<family>.json), а команды запуска, файл правил проекта и способ поставить уровень усилий: среда. Среда включается явно: --cli antigravity или --cli dsh.",
+  "rules_version": "2026-12-05",
+  "surfaces": {
+    "antigravity": {
+      "display": "Google Antigravity",
+      "vendor": "Google",
+      "aliases": [
+        "antigravity",
+        "agy",
+        "google-antigravity",
+        "google antigravity"
+      ],
+      "summary": "Агентная среда Google: приложение, CLI (agy), расширения для IDE. Правила: из документации Antigravity.",
+      "models": "Gemini 4 Neon, Carbon, Hydrogen; Claude Opus 5.5 и Sonnet 5.5 (в режиме Orchestrator)",
+      "models_source": "https://antigravity.google/docs/models",
+      "context_file": "AGENTS.md или GEMINI.md (а также .agents/rules/*.md)",
+      "replaces_checks": [
+        "needs_agents_md"
+      ],
+      "rules": [
+        {
+          "id": "antigravity-context-file",
+          "scope": "family",
+          "check": "needs_agents_md",
+          "action": "warn",
+          "priority": 2,
+          "title": "Постоянные правила проекта: в AGENTS.md или GEMINI.md, не в промпте",
+          "why": "Antigravity сам загружает AGENTS.md, GEMINI.md и файлы .agents/rules/*.md из папки проекта и родительских папок до корня репозитория. Вендор прямо пишет: повторять соглашения проекта в каждом промпте: трата времени и контекста. Личные правила для всех проектов кладут в ~/.gemini/.",
+          "unless": "Если правило нужно только в этой задаче или файл правил в этом репозитории заводить нельзя, оставьте его в промпте.",
+          "source": "https://antigravity.google/docs/learn/prompting"
+        },
+        {
+          "id": "antigravity-runnable-check",
+          "scope": "family",
+          "check": "missing_verification",
+          "action": "add",
+          "priority": 1,
+          "title": "Закончите промпт проверкой, которую агент запустит сам",
+          "why": "Вендор советует заканчивать промпт командой проверки: npm test, pytest или /browser. Тогда агент сам ловит и чинит свои ошибки до отчета. Без нее частый сбой из таблицы вендора: агент говорит «готово», а работа сломана.",
+          "unless": "Если в проекте нет тестов и сборки, а правка не видна в браузере, проверять нечем: назовите хотя бы, по какому признаку вы примете работу.",
+          "source": "https://antigravity.google/docs/learn/prompting"
+        },
+        {
+          "id": "antigravity-name-files",
+          "scope": "family",
+          "check": "missing_context",
+          "action": "add",
+          "priority": 1,
+          "title": "Назовите файлы, которые править, и что не трогать",
+          "why": "По таблице сбоев вендора: агент правит посторонние файлы, когда в промпте нет границ. Лечение: назвать целевые файлы и перечислить, что оставить как есть (миграции, публичные сигнатуры).",
+          "unless": "Если задача: разведка («найди, где обрабатывается оплата»), файлов вы еще не знаете: тогда начните с /plan.",
+          "source": "https://antigravity.google/docs/learn/prompting"
+        }
+      ],
+      "harness": {
+        "cli": "Antigravity",
+        "commands": [
+          {
+            "id": "direct",
+            "when": "trivial",
+            "command": "просто напишите задачу",
+            "title": "Мелкая ясная правка: без /plan",
+            "why": "Обычный промпт сразу начинает правку. /plan вендор советует для нетривиальных задач: рефакторинг нескольких файлов, неясные требования, рискованные правки.",
+            "source": "https://antigravity.google/docs/plan"
+          },
+          {
+            "id": "plan",
+            "when": "planning",
+            "command": "/plan <задача>   (с интервью: /plan /grill-me <задача>)",
+            "title": "Неясен подход или правка на несколько файлов: /plan",
+            "why": "Агент сначала изучает проект без правок, задает вопросы по спорным местам и пишет план с шагами и точками проверки. Код меняется только после вашего «Proceed». /grill-me перед планом задает вопросы по одному, с рекомендованным ответом на каждый.",
+            "source": "https://antigravity.google/docs/plan"
+          },
+          {
+            "id": "goal",
+            "when": "goal",
+            "command": "/goal <цель с проверяемым критерием готовности>",
+            "title": "Работа до проверяемого результата: /goal",
+            "why": "Antigravity не дает агенту закончить ход раньше времени: просит проверить работу и продолжать. Перед завершением агент сверяет каждый пункт задачи с доказательством: файлом, тестом, логом сборки. Лимита итераций нет, поэтому критерий готовности пишите проверяемым.",
+            "source": "https://antigravity.google/docs/commands/goal"
+          },
+          {
+            "id": "schedule",
+            "when": "loop",
+            "command": "/schedule \"<cron>\" <задача>",
+            "title": "Повтор по расписанию: /schedule",
+            "why": "Будит агента позже в той же беседе, один раз или по расписанию. Для фоновой задачи в приложении есть /automation, ею управляют во вкладке Automations.",
+            "source": "https://antigravity.google/docs/slash-commands"
+          },
+          {
+            "id": "swarm",
+            "when": "workflow",
+            "command": "/swarm <задача>",
+            "title": "Большая работа, которая делится на части: /swarm",
+            "why": "Несколько именованных агентов и проверяющий делят задачу и работают одновременно. Вендор советует /swarm, когда работа делится по файлам, пакетам или вопросам. Трудный, а не широкий баг: /boost. Проект на часы и дни: /teamwork.",
+            "source": "https://antigravity.google/docs/swarm"
+          },
+          {
+            "id": "rewind",
+            "when": "anytime",
+            "command": "/rewind   (в приложении: Stop, затем Revert)",
+            "title": "Агент свернул не туда: остановите сразу и откатите",
+            "why": "Вендор советует не ждать конца хода: в CLI нажмите Esc и /rewind, в приложении Stop и Revert на прошлом промпте.",
+            "source": "https://antigravity.google/docs/learn/prompting"
+          },
+          {
+            "id": "learn",
+            "when": "anytime",
+            "command": "/learn",
+            "title": "Повторяете одну и ту же правку: /learn",
+            "why": "Antigravity предложит сохранить урок из сессии как правило или навык. Вы одобряете предложение, и правку больше не нужно писать в каждом промпте.",
+            "source": "https://antigravity.google/docs/learn/prompting"
+          }
+        ]
+      },
+      "effort": {
+        "cli": "Antigravity CLI",
+        "set": {
+          "command": "/effort {level}",
+          "how": "Команда есть только в Antigravity CLI. /effort <уровень> сохраняет уровень как умолчание. На один запуск: agy --effort <уровень>. /effort без аргумента покажет уровни текущей модели.",
+          "source": "https://antigravity.google/docs/cli/commands/effort"
+        },
+        "levels": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "fallback": "Вендор модели советует {wanted}, в Antigravity такого уровня нет. Ближайший ниже: {level}."
+      }
+    },
+    "dsh": {
+      "display": "DeepSeek Harness",
+      "vendor": "DeepSeek",
+      "aliases": [
+        "dsh",
+        "deepseek-harness",
+        "deepseek harness"
+      ],
+      "summary": "Открытая агентная среда DeepSeek (developer preview): веб-интерфейс, CLI dsh, Python SDK. Правила: из документации репозитория deepseek-harness.",
+      "models": "DeepSeek (deepseek-flash, deepseek-v4-pro) и сторонние провайдеры: anthropic, openai, moonshotai (Kimi), zai (GLM)",
+      "models_source": "https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/user/guide/providers.md",
+      "context_file": "AGENTS.md (или CLAUDE.md)",
+      "replaces_checks": [
+        "needs_agents_md"
+      ],
+      "rules": [
+        {
+          "id": "dsh-context-file",
+          "scope": "family",
+          "check": "needs_agents_md",
+          "action": "warn",
+          "priority": 2,
+          "title": "Постоянные правила проекта: в AGENTS.md, не в промпте",
+          "why": "DeepSeek Harness с первым запросом сам загружает AGENTS.md и CLAUDE.md: общий из $DSH_HOME и все файлы от корня проекта до рабочей папки. Повторять эти правила в промпте незачем, они уже в контексте.",
+          "unless": "Если установка нужна только в этой задаче или вы работаете в чужом репозитории без права заводить AGENTS.md, оставьте ее в промпте.",
+          "source": "https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/context/agent-instructions/README.md"
+        }
+      ],
+      "harness": {
+        "cli": "DeepSeek Harness",
+        "commands": [
+          {
+            "id": "direct",
+            "when": "trivial",
+            "command": "просто напишите задачу",
+            "title": "Мелкая ясная правка: без режима плана",
+            "why": "Режим плана вендор советует пропускать, когда агент должен сразу выполнять просьбу без этапа планирования.",
+            "source": "https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/plan/plan-mode/README.md"
+          },
+          {
+            "id": "plan",
+            "when": "planning",
+            "command": "/plan <задача>   (выйти: /plan off)",
+            "title": "Сначала план, потом работа: /plan",
+            "why": "Агент изучает проект и проектирует решение, затем показывает план на одобрение. Важно: режим плана не запрещает инструменты, все остаются доступны. Жесткие границы задают песочница и запросы на одобрение.",
+            "source": "https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/plan/plan-mode/README.md"
+          },
+          {
+            "id": "goal",
+            "when": "goal",
+            "command": "/goal <цель>",
+            "title": "Работа до результата: /goal",
+            "why": "Команда создает цель, и агент ведет ее раундами до выполнения. /goal pause и /goal resume ставят на паузу и продолжают, /goal без слов показывает состояние и число раундов.",
+            "source": "https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/goal/command-goal/README.md"
+          },
+          {
+            "id": "schedule",
+            "when": "loop",
+            "command": "попросите агента: «каждый будний день в 09:00 …»   (или страница Automation tasks)",
+            "title": "Повтор по расписанию: задача расписания",
+            "why": "Агент сам создает задачу с правилом повтора и местом доставки. Задачи переживают перезапуск, но доставляются, только пока запущен Host.",
+            "source": "https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/schedule/schedule/README.md"
+          },
+          {
+            "id": "team",
+            "when": "workflow",
+            "command": "/team on   (или Use Agent Teams в меню модели)",
+            "title": "Большая работа на несколько агентов: команда агентов",
+            "why": "Режим Team добавляет к субагентам общую доску задач: участники берут задачи и связываются друг с другом. Все работают в одной копии репозитория.",
+            "source": "https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/team/agent-team/README.md"
+          },
+          {
+            "id": "permission",
+            "when": "anytime",
+            "command": "/permission <пресет>",
+            "title": "Границы доступа агента: /permission",
+            "why": "Пресеты Read Only, Workspace Write и Full access переключают права текущей сессии. Это и есть жесткая граница: режим плана сам по себе ничего не запрещает.",
+            "source": "https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/client/ui-permission-presets/README.md"
+          }
+        ]
+      },
+      "effort": {
+        "cli": "DeepSeek Harness",
+        "set": {
+          "command": "Effort → {level}   (меню выбора модели)",
+          "how": "В выборе модели есть меню Effort, если модель объявила уровни. У моделей DeepSeek уровни off, low, high, max; дефолт задает reasoningEffort в настройках провайдера. Уровни модели стороннего провайдера берутся из каталога или задаются в Settings → Models.",
+          "source": "https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/user/guide/providers.md"
+        },
+        "levels": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "fallback": "Вендор модели советует {wanted}, в DeepSeek Harness такого уровня нет. Ближайший ниже: {level}."
+      }
+    }
+  }
+}

@@ -3,6 +3,8 @@
 Claude Code: просто напиши / plan mode / /goal / /loop / dynamic workflow.
 Codex:       просто напиши / /plan / /goal / делегировать (parallel).
 Данные — из блока "harness" в rules/<family>.json (значит, тоже самообновляемы).
+Среда, названная явно (`--cli antigravity`, `--cli dsh`), берёт блок "harness"
+из rules/_surfaces.json: команды запуска задаёт среда, а не вендор модели.
 """
 
 from . import catalog
@@ -41,6 +43,12 @@ def recommend_harness(prompt, target, shape=None):
     if not family:
         return None
     data = catalog.load_family(family)
+    # Явно названная среда (Antigravity, DeepSeek Harness) важнее родного CLI
+    # семейства: Claude в Antigravity запускают командами Antigravity, а не
+    # Claude Code.
+    surface = catalog.surface_of(family, target.get("surface_id"))
+    if surface:
+        data = catalog.load_surface(surface)
     harness = data.get("harness")
     if not harness:
         return None

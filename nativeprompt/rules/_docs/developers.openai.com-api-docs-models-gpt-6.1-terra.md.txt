@@ -4,6 +4,8 @@
 
 > A fast, efficient model for visual reasoning, precise computer use, and clear, natural writing.
 
+**Latest** · Fast responses
+
 Model ID: `gpt-6.1-terra`
 
 Use GPT-6.1 Terra to match product photos to catalog entries, interpret
@@ -16,6 +18,8 @@ Tool calling requires the Responses API.
 
 See the [GPT-6 guide](/api/docs/guides/latest-model?model=gpt-6-astra#gpt-61-terra)
 for prompting and migration guidance.
+
+The Responses API supports [discounted background completion windows](/api/docs/guides/background#use-discounted-completion-windows) in public beta.
 
 ## Model details
 

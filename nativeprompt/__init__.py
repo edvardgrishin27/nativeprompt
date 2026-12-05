@@ -1,11 +1,11 @@
 """nativeprompt — перепиши промпт на РОДНОЙ диалект той модели/CLI, которой ты
-реально пользуешься (Claude Code, Codex, Gemini CLI, Grok, Kimi, Qwen), строго по ОФИЦИАЛЬНЫМ правилам вендора,
+реально пользуешься (Claude Code, Codex, Gemini CLI, DeepSeek, Grok, Kimi, Qwen, а также Antigravity и DeepSeek Harness), строго по ОФИЦИАЛЬНЫМ правилам вендора,
 и объясни почему.
 
 Zero-deps, stdlib-only, детерминированное ядро. См. README.md.
 """
 
-__version__ = "0.11.0"
+__version__ = "0.12.0"
 
 from .catalog import load_family, available_families, RulesError
 from .detect import detect_model

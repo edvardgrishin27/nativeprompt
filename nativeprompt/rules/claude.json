@@ -3,7 +3,7 @@
   "vendor": "Anthropic",
   "display": "Claude Code",
   "surface": "Claude Code (агентный CLI). Правила — из best-practices Claude Code, НЕ из API/консоли.",
-  "rules_version": "2026-11-11",
+  "rules_version": "2026-12-05",
   "detect": {
     "id_prefixes": [
       "claude-",
@@ -696,6 +696,17 @@
       "why": "У Sonnet 5.5 есть категория отказа reasoning_extraction, и серверный откат её не повторяет. Вендор советует убрать просьбы включить рассуждение в ответ и читать его из блоков thinking при display: \"summarized\". Короткое объяснение ответа или сводку сделанного просить можно. Инструмент фразу НЕ вырезает сам.",
       "unless": "Если вы просите короткое объяснение ответа или сводку действий, а не воспроизведение рассуждения, это разрешено.",
       "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-5#safeguard-refusals"
+    },
+    {
+      "id": "haiku55-no-show-thinking",
+      "scope": "haiku-5-5",
+      "check": "show_thinking",
+      "action": "warn",
+      "priority": 1,
+      "title": "«Покажи ход мыслей»: у Haiku 5.5 это теперь категория отказа",
+      "why": "С декабря 2026 у Haiku 5.5 есть категория отказа reasoning_extraction: промпт, скилл или описание инструмента, которые просят написать рассуждение в ответе, получают stop_reason: \"refusal\". Серверного отката у Haiku 5.5 нет вовсе. Вендор советует не повторять запрос, а убрать такую инструкцию. Инструмент фразу НЕ вырезает сам: отличить просьбу к модели от части задания по форме нельзя.",
+      "unless": "Если модель должна выдать план или разбор как сам результат работы, либо пояснить ответ в паре фраз, это не воспроизведение рассуждения: Haiku 5.5 на такое не отказывает.",
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-haiku-5-5#safeguard-refusals"
     },
     {
       "id": "sonnet55-drop-hold-findings",

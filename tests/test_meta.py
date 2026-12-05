@@ -47,7 +47,7 @@ _ИМЕНА = [f"{i:02d}_{c[:36]}" for i, (_, c) in enumerate(КОРПУС)]
 
 #: Поля-скаляры: пустых среди них быть не может — пустое поле в карточке
 #: воспроизводимости означает, что воспроизвести по ней нельзя.
-СКАЛЯРЫ = ("tool_version", "family", "rules_version", "docs_snapshot",
+СКАЛЯРЫ = ("tool_version", "family", "rules_version", "surface", "docs_snapshot",
            "generation", "generation_source", "shape", "prompt_sha256")
 
 #: Поля-списки. Их пустота — это ДАННЫЕ, а не пропуск: промпт, на котором не

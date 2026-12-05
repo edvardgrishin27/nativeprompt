@@ -1,6 +1,6 @@
 {
   "note": "Манифест самообновления: канонические .md/llms.txt страницы вендоров, которые `nativeprompt update` тянет и диффает против снапшота. Правила НЕ трогаются автоматически — при изменении открывается PR на ревью.",
-  "rules_version": "2026-11-11",
+  "rules_version": "2026-12-05",
   "families": {
     "claude": {
       "docs": [
@@ -36,7 +36,9 @@
         "https://learn.chatgpt.com/docs/models.md",
         "https://learn.chatgpt.com/docs/model-selection.md",
         "https://developers.openai.com/api/docs/models/gpt-6.1-sol.md",
-        "https://developers.openai.com/api/docs/models/gpt-6.1-terra.md"
+        "https://developers.openai.com/api/docs/models/gpt-6.1-terra.md",
+        "https://developers.openai.com/api/docs/guides/latest-model/gpt-6.2-astra.md",
+        "https://learn.chatgpt.com/guides/prompting-gpt-6-2-astra.md"
       ],
       "index": "https://developers.openai.com/llms.txt",
       "note": "latest-model.md — не источник правил, а сторож: в его шапке стоит имя текущей флагманской модели, и смена этого имени означает, что вышло новое поколение. Правила берём с закреплённого адреса модели (latest-model/gpt-6-astra.md), чтобы ссылки и якоря не переехали вместе со следующим релизом."
@@ -67,8 +69,47 @@
         "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/cli/cli-reference.md",
         "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/cli/gemini-md.md",
         "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/core/subagents.md",
-        "https://aistudio.google.com/docs/prompting-strategies.md"
+        "https://aistudio.google.com/docs/prompting-strategies.md",
+        "https://aistudio.google.com/docs/whats-new-gemini-4-neon.md",
+        "https://aistudio.google.com/docs/whats-new-gemini-4-carbon.md",
+        "https://aistudio.google.com/docs/whats-new-gemini-4-hydrogen.md",
+        "https://aistudio.google.com/docs/whats-new-gemini-4-argon.md",
+        "https://ai.google.dev/gemini-api/docs/thinking.md",
+        "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/reference/configuration.md"
       ]
+    },
+    "deepseek": {
+      "docs": [
+        "https://api-docs.deepseek.com/guides/thinking_mode.md",
+        "https://api-docs.deepseek.com/quick_start/pricing.md"
+      ],
+      "note": "Правил промптинга DeepSeek не публикует. Эти страницы — сторож: модели, их имена в API и уровни мышления."
+    },
+    "antigravity": {
+      "docs": [
+        "https://antigravity.google/docs/learn/prompting.md",
+        "https://antigravity.google/docs/rules.md",
+        "https://antigravity.google/docs/slash-commands.md",
+        "https://antigravity.google/docs/plan.md",
+        "https://antigravity.google/docs/commands/goal.md",
+        "https://antigravity.google/docs/swarm.md",
+        "https://antigravity.google/docs/cli/commands/effort.md",
+        "https://antigravity.google/docs/models.md"
+      ],
+      "note": "Среда, а не семейство: правила и команды лежат в rules/_surfaces.json."
+    },
+    "dsh": {
+      "docs": [
+        "https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/master/packages/context/agent-instructions/README.md",
+        "https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/master/packages/plan/plan-mode/README.md",
+        "https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/master/packages/goal/command-goal/README.md",
+        "https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/master/packages/schedule/schedule/README.md",
+        "https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/master/packages/team/agent-team/README.md",
+        "https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/master/packages/client/ui-permission-presets/README.md",
+        "https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/master/docs/user/guide/providers.md",
+        "https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/master/packages/llm/llm-deepseek/README.md"
+      ],
+      "note": "Среда DeepSeek Harness: правила и команды лежат в rules/_surfaces.json."
     }
   }
 }

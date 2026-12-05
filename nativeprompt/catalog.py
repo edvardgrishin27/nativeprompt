@@ -97,3 +97,84 @@ def generation_for(family, model_id):
             if token.lower() in m:
                 return gen_id
     return None
+
+
+# ── Среды запуска (харнессы), не привязанные к одному вендору ─────────
+#
+# Antigravity запускает и Gemini 4, и Claude; DeepSeek Harness — DeepSeek и
+# сторонних провайдеров. Правила промптинга при этом дают модели, а команды
+# запуска, файл правил проекта и способ задать уровень усилий — среда. Поэтому
+# среда живёт отдельным слоем (`rules/_surfaces.json`) и накладывается поверх
+# семейства, когда человек явно сказал, где работает (`--cli antigravity`).
+
+
+def load_surfaces():
+    """Все среды из `_surfaces.json`: {id: данные}. Кэшируется."""
+    if "_surfaces" in _CACHE:
+        return _CACHE["_surfaces"]
+    path = _rules_path("_surfaces")
+    if not os.path.exists(path):
+        _CACHE["_surfaces"] = {}
+        return {}
+    with open(path, "r", encoding="utf-8") as f:
+        data = json.load(f).get("surfaces", {})
+    _CACHE["_surfaces"] = data
+    return data
+
+
+def surface_for(name):
+    """Имя или синоним среды ('antigravity', 'agy', 'dsh') → id среды или None."""
+    key = (name or "").strip().lower()
+    if not key:
+        return None
+    for sid, data in load_surfaces().items():
+        if key == sid or key in [a.lower() for a in data.get("aliases", [])]:
+            return sid
+    return None
+
+
+def load_surface(surface):
+    """Данные среды по id или синониму. Незнакомое имя — RulesError."""
+    sid = surface_for(surface)
+    if sid is None:
+        raise RulesError(
+            "Нет среды %r. Доступны: %s" % (surface, ", ".join(load_surfaces()))
+        )
+    return load_surfaces()[sid]
+
+
+def rules_for(family, surface=None):
+    """Правила, которые действуют для семейства в данной среде.
+
+    Без среды — правила семейства как есть. Со средой два шага:
+    1) правила семейства с проверками из `replaces_checks` среды уходят: совет
+       «вынесите правила в CLAUDE.md» в Antigravity неверен, там файл другой;
+    2) правила среды добавляются, если у семейства нет правила на ту же
+       проверку. Совет вендора модели важнее совета среды, и две находки об
+       одном и том же человеку не нужны.
+    """
+    rules = list(load_family(family).get("rules", []))
+    if not surface:
+        return rules
+    data = load_surface(surface)
+    replaced = set(data.get("replaces_checks", []))
+    rules = [r for r in rules if r.get("check") not in replaced]
+    taken = {r.get("check") for r in rules}
+    for r in data.get("rules", []):
+        if r.get("check") not in taken:
+            rules.append(r)
+    return rules
+
+
+def surface_of(family, surface=None):
+    """Среда, в которой идёт работа: названная явно или родная для семейства.
+
+    У DeepSeek своего CLI под одно семейство нет: родная среда — DeepSeek
+    Harness, а он работает и с чужими моделями. Поэтому семейство ссылается
+    на среду (`default_surface`), а не копирует её команды к себе.
+    """
+    if surface:
+        return surface
+    if not family:
+        return None
+    return load_family(family).get("default_surface")

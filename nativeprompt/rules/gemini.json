@@ -4,9 +4,9 @@
   "display": "Gemini CLI",
   "surface": "Gemini CLI (открытый агентный CLI). Правила — из доки самого CLI, НЕ из веб-чата Gemini и не из AI Studio.",
   "context_file": "GEMINI.md",
-  "rules_version": "2026-11-11",
+  "rules_version": "2026-12-05",
   "vendor_publishes_model_rules": false,
-  "coverage_note": "Под Gemini CLI отдельной страницы правил промптинга нет: документация CLI описывает возможности (режим плана, субагенты, навыки, память). Но Google публикует общие принципы промптинга для моделей Gemini 3 (страница Prompt design strategies в AI Studio), и четыре правила взяты оттуда. Правил под конкретную модель уровня «на этой модели не пиши X», как у Anthropic и OpenAI, нет.",
+  "coverage_note": "Под Gemini CLI отдельной страницы правил промптинга нет: документация CLI описывает возможности (режим плана, субагенты, навыки, память). Общие принципы промптинга Google публикует на странице Prompt design strategies в AI Studio, оттуда четыре правила семейства. Для Gemini 4 вендор опубликовал страницы моделей с таблицей уровней мышления: из них блок уровней усилий и одно правило. Правил под конкретную модель уровня «на этой модели не пиши X», как у Anthropic и OpenAI, нет.",
   "detect": {
     "id_prefixes": [
       "gemini",
@@ -21,6 +21,58 @@
     ]
   },
   "generations": {
+    "gemini-4-argon": {
+      "match": [
+        "gemini-4-argon",
+        "gemini-4-0-argon",
+        "4-argon",
+        "argon"
+      ],
+      "label": "Gemini 4 Argon",
+      "rules_of": "gemini-4",
+      "note": "Устаревшая модель линейки Gemini 4: с 15 декабря 2026 запросы к gemini-4-argon вендор перенаправляет на Gemini 4 Carbon. Уровни мышления low, medium, high, по умолчанию medium."
+    },
+    "gemini-4-carbon": {
+      "match": [
+        "gemini-4-carbon",
+        "4-carbon",
+        "carbon"
+      ],
+      "label": "Gemini 4 Carbon",
+      "rules_of": "gemini-4",
+      "doc": "https://aistudio.google.com/docs/whats-new-gemini-4-carbon",
+      "note": "Самая сильная модель Gemini 4 для глубокого рассуждения: сложная отладка, архитектура, доказательства, аудит безопасности. На трудных задачах тратит больше токенов мышления. Уровни low, medium, high, по умолчанию medium."
+    },
+    "gemini-4-neon": {
+      "match": [
+        "gemini-4-neon",
+        "4-neon",
+        "neon"
+      ],
+      "label": "Gemini 4 Neon",
+      "rules_of": "gemini-4",
+      "doc": "https://aistudio.google.com/docs/whats-new-gemini-4-neon",
+      "note": "Флагман Gemini 4 для быстрого выполнения задач: код, работа со знаниями, наука. Модель по умолчанию в режиме Orchestrator в Antigravity. Уровни low, medium, high, xhigh, по умолчанию high."
+    },
+    "gemini-4-hydrogen": {
+      "match": [
+        "gemini-4-hydrogen",
+        "4-hydrogen",
+        "hydrogen"
+      ],
+      "label": "Gemini 4 Hydrogen",
+      "rules_of": "gemini-4",
+      "doc": "https://aistudio.google.com/docs/whats-new-gemini-4-hydrogen",
+      "note": "Быстрая и недорогая модель Gemini 4: повседневный код, интерактивные приложения, параллельные субагенты; есть бесплатный уровень. Исполнитель по умолчанию в режиме Orchestrator в Antigravity. Уровни low, medium, high, xhigh, по умолчанию high."
+    },
+    "gemini-4": {
+      "match": [
+        "gemini-4",
+        "gemini4"
+      ],
+      "label": "Gemini 4 (модель не указана)",
+      "note": "Модель линейки Gemini 4 не названа. Общие для линейки правила: температуру и top_p, top_k модель игнорирует, глубину рассуждения задает thinking_level."
+    },
     "gemini": {
       "match": [
         "gemini"
@@ -84,6 +136,17 @@
       "why": "Google: модели Gemini 2.5 и 3 сами строят внутреннее рассуждение, поэтому обычно не нужно просить их расписывать план или шаги рассуждения в ответе. Для задач, где нужно много думать, помогает простая просьба вроде «Think very hard before answering», ценой лишних токенов мышления.",
       "unless": "Если рассуждение — это сам результат (объяснение решения для ученика, разбор для отчёта), просьба по делу.",
       "source": "https://aistudio.google.com/docs/prompting-strategies#enhancing-reasoning-and-planning"
+    },
+    {
+      "id": "gemini4-thinking-level",
+      "scope": "gemini-4",
+      "check": "think_hard",
+      "action": "warn",
+      "priority": 3,
+      "title": "Gemini 4: глубину задает уровень мышления, а не фраза",
+      "why": "Вендор называет thinking_level главным рычагом качества, задержки и расхода токенов у Gemini 4. Фраза «думай тщательнее» тоже помогает на трудных задачах, но вендор предупреждает о цене: лишние токены мышления на каждом ходе. Если глубина нужна всегда, поставьте уровень выше, а фразу уберите.",
+      "unless": "Если трудный только этот один вопрос, а уровень менять не хотите, фраза уместна: вендор прямо допускает такой прием.",
+      "source": "https://aistudio.google.com/docs/whats-new-gemini-4-neon#understanding-thinking-levels"
     }
   ],
   "harness": {
@@ -146,5 +209,123 @@
         "source": "https://github.com/google-gemini/gemini-cli/blob/main/docs/cli/cli-reference.md"
       }
     ]
+  },
+  "effort": {
+    "cli": "Gemini",
+    "default_label": "это дефолт модели",
+    "default_mark": "дефолт модели",
+    "set": {
+      "command": "thinking_level: \"{level}\"",
+      "how": "В Gemini API это поле thinking_level в generation_config (в GenerateContent пишется заглавными: HIGH). В Gemini CLI уровень задается в ~/.gemini/settings.json: modelConfigs → generateContentConfig → thinkingConfig.thinkingLevel. В Antigravity CLI: /effort <уровень> (запускайте с --cli antigravity).",
+      "source": "https://github.com/google-gemini/gemini-cli/blob/main/docs/reference/configuration.md"
+    },
+    "levels_source": "https://ai.google.dev/gemini-api/docs/thinking",
+    "levels_guide": [
+      {
+        "level": "low",
+        "text": "меньше всего токенов и задержка: быстрый чат, поток однотипных задач; на агентных задачах модель все еще сильна"
+      },
+      {
+        "level": "medium",
+        "text": "у Neon и Hydrogen: интерактивный код, живые прототипы интерфейса; у Carbon и Argon это дефолт для большинства задач"
+      },
+      {
+        "level": "high",
+        "text": "у Neon и Hydrogen дефолт: сложный код, агентная работа, инструменты; у Carbon и Argon: самые трудные задачи"
+      },
+      {
+        "level": "xhigh",
+        "text": "только Neon и Hydrogen: трудные многошаговые задачи, где high не справляется, ценой задержки и токенов"
+      }
+    ],
+    "levels_guide_source": "https://aistudio.google.com/docs/whats-new-gemini-4-neon#understanding-thinking-levels",
+    "models": {
+      "gemini-4-argon": {
+        "levels": [
+          "low",
+          "medium",
+          "high"
+        ],
+        "default": "medium"
+      },
+      "gemini-4-carbon": {
+        "levels": [
+          "low",
+          "medium",
+          "high"
+        ],
+        "default": "medium",
+        "note": "Carbon тратит на трудных задачах больше токенов мышления, чем Argon. Вендор советует держать medium или ставить low ради задержки, а max_output_tokens поднять минимум до 32 768.",
+        "note_source": "https://aistudio.google.com/docs/whats-new-gemini-4-carbon#migrate-from-gemini-4-argon"
+      },
+      "gemini-4-neon": {
+        "levels": [
+          "low",
+          "medium",
+          "high",
+          "xhigh"
+        ],
+        "default": "high"
+      },
+      "gemini-4-hydrogen": {
+        "levels": [
+          "low",
+          "medium",
+          "high",
+          "xhigh"
+        ],
+        "default": "high"
+      },
+      "gemini-4": {
+        "levels": null,
+        "default": null
+      }
+    },
+    "fallback_as": {},
+    "unsupported": {
+      "text": "У этой модели уровня мышления нет: совета по уровню не будет.",
+      "source": "https://ai.google.dev/gemini-api/docs/thinking"
+    },
+    "unknown_default": "Модель Gemini не названа точно, а дефолт у моделей разный: у Neon и Hydrogen high, у Carbon и Argon medium. Укажите модель (--model gemini-4-neon) или оставьте уровень по умолчанию.",
+    "levels_unknown": "Список уровней этой модели неизвестен. Если {level} у нее нет, API вернет ошибку: возьмите уровень ниже.",
+    "raise_when": [
+      {
+        "text": "Поднимайте уровень, только если на дефолте модель не справляется: xhigh у Neon и Hydrogen, high у Carbon и Argon оставлены для самых трудных многошаговых задач. Цена: задержка и токены.",
+        "source": "https://aistudio.google.com/docs/whats-new-gemini-4-neon#understanding-thinking-levels"
+      }
+    ],
+    "by_shape": {
+      "trivial": {
+        "level": "low",
+        "why": "Мелкая ясная правка. Low: меньше всего токенов и самая низкая задержка; вендор отмечает, что и на этом уровне модель справляется с агентными задачами.",
+        "source": "https://aistudio.google.com/docs/whats-new-gemini-4-neon#understanding-thinking-levels"
+      },
+      "normal": {
+        "level": "default",
+        "why": "Форма задачи по тексту не определилась. Вендор называет дефолт модели рекомендованным для большинства задач, включая сложный код и агентную работу.",
+        "source": "https://aistudio.google.com/docs/whats-new-gemini-4-neon#understanding-thinking-levels"
+      },
+      "planning": {
+        "level": "default",
+        "why": "Задача, где сначала нужен план. Дефолт модели вендор рекомендует для сложного кода и агентной работы; поднимайте, только если план выходит поверхностным.",
+        "source": "https://aistudio.google.com/docs/whats-new-gemini-4-neon#understanding-thinking-levels"
+      },
+      "goal": {
+        "level": "default",
+        "why": "Долгая работа до проверяемого результата. Дефолт у Neon и Hydrogen (high) вендор прямо советует для агентного выполнения и инструментов, у Carbon (medium) для сложного кода и агентов.",
+        "source": "https://aistudio.google.com/docs/whats-new-gemini-4-neon#understanding-thinking-levels"
+      },
+      "loop": {
+        "level": "default",
+        "why": "Регулярный запуск копит расход. Держите дефолт, а для простых повторяющихся задач берите low.",
+        "source": "https://aistudio.google.com/docs/whats-new-gemini-4-neon#understanding-thinking-levels"
+      },
+      "workflow": {
+        "level": "default",
+        "why": "Большая работа на весь проект. Вендор советует начинать с дефолта и поднимать уровень, только если модель не справляется: самые высокие уровни оставлены для самых трудных задач.",
+        "source": "https://aistudio.google.com/docs/whats-new-gemini-4-neon#understanding-thinking-levels"
+      }
+    },
+    "models_only": true
   }
 }

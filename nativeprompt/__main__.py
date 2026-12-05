@@ -57,6 +57,22 @@ def _read_prompt(arg):
     return None
 
 
+#: Куда ставить навык. Пути — из документации сред: Claude Code читает
+#: ~/.claude/skills, Antigravity — ~/.gemini/config/skills (общий для
+#: приложения и CLI), DeepSeek Harness — <agentsHome>/skills, по умолчанию
+#: ~/.agents/skills.
+_КАТАЛОГ_НАВЫКОВ = {
+    "claude": "~/.claude/skills",
+    "antigravity": "~/.gemini/config/skills",
+    "dsh": "~/.agents/skills",
+}
+_ГДЕ_НАВЫК = {
+    "claude": "Claude Code (терминал или вкладка Code в приложении)",
+    "antigravity": "Antigravity (приложение или CLI agy)",
+    "dsh": "DeepSeek Harness",
+}
+
+
 def cmd_install(args):
     """Ставит навык в ~/.claude/skills, чтобы его видели и терминал, и приложение.
 
@@ -81,7 +97,7 @@ def cmd_install(args):
             print("не нашёл SKILL.md в дистрибутиве", file=sys.stderr)
             return 2
 
-    каталог = os.path.expanduser(args.dir or "~/.claude/skills")
+    каталог = os.path.expanduser(args.dir or _КАТАЛОГ_НАВЫКОВ[args.target])
     цель_dir = os.path.join(каталог, "nativeprompt")
     цель = os.path.join(цель_dir, "SKILL.md")
 
@@ -93,8 +109,8 @@ def cmd_install(args):
     shutil.copyfile(исходник, цель)
     print(f"✓ навык поставлен: {цель}")
     print()
-    print("Дальше в Claude Code (терминал или вкладка Code в приложении) просто")
-    print("попросите словами, слэш-команды у навыка нет:")
+    print("Дальше в %s просто попросите словами, слэш-команды у навыка нет:"
+          % _ГДЕ_НАВЫК[args.target])
     print('    улучши мой промпт: <ваш текст>')
     print()
     print("Инструмент улучшает ПРОМПТЫ. Обычную просьбу «напиши поздравление»")
@@ -102,12 +118,30 @@ def cmd_install(args):
     return 0
 
 
+def _surface_arg(args):
+    """`--cli` → id среды. None — среда не задана; False — имя незнакомое
+    (сообщение уже напечатано): молча разобрать промпт по правилам родного
+    CLI вместо названной среды значило бы дать советы не для той программы."""
+    name = getattr(args, "cli", None)
+    if not name:
+        return None
+    sid = catalog.surface_for(name)
+    if sid is None:
+        print("Среда %r не знакома. Доступны: %s"
+              % (name, ", ".join(catalog.load_surfaces())), file=sys.stderr)
+        return False
+    return sid
+
+
 def cmd_improve(args):
     prompt = _read_prompt(args.prompt)
     if not prompt:
         print("Дайте промпт: nativeprompt improve \"<текст>\"  (или через stdin).", file=sys.stderr)
         return 2
-    report = build_report(prompt, model=args.model)
+    surface = _surface_arg(args)
+    if surface is False:
+        return 2
+    report = build_report(prompt, model=args.model, surface=surface)
     # Самопроверка — отдельный шаг за флагом. Без флага её нет вовсе: ни
     # второго прогона, ни лишней строки в выводе, ни нового ключа в --json.
     # У людей вызов хука уже прописан в settings.json, и он обязан работать
@@ -241,11 +275,16 @@ def cmd_detect(args):
 
 def cmd_rules(args):
     fam = args.family
+    surfaces = []
     if fam:
+        if catalog.family_for(fam) is None and catalog.surface_for(fam):
+            _print_surface(catalog.surface_for(fam))
+            return 0
         fam = catalog.family_for(fam) or fam
         families = [fam]
     else:
         families = catalog.available_families()
+        surfaces = list(catalog.load_surfaces())
     for family in families:
         try:
             data = catalog.load_family(family)
@@ -275,6 +314,8 @@ def cmd_rules(args):
             print("    Незнакомая новая модель тоже получит правила семейства, а не откажет.")
 
         print("\nПРАВИЛА:")
+        if not data.get("rules"):
+            print("  своих правил нет: %s" % data.get("coverage_note", "вендор правил промптинга не публикует."))
         for r in data.get("rules", []):
             scope = "" if r.get("scope") == "family" else ("  [%s]" % r["scope"])
             print("• %s%s" % (r["title"], scope))
@@ -289,7 +330,41 @@ def cmd_rules(args):
         if e:
             _print_effort(e, data.get("generations", {}))
         print("")
+        if data.get("default_surface") and data["default_surface"] not in surfaces:
+            _print_surface(data["default_surface"])
+    for sid in surfaces:
+        _print_surface(sid)
     return 0
+
+
+def _print_surface(sid):
+    """Среда запуска: с какими моделями работает, какой файл правил читает,
+    какие команды под какую форму задачи и как ставится уровень усилий."""
+    data = catalog.load_surface(sid)
+    print("=" * 66)
+    print("СРЕДА %s — %s  (--cli %s)" % (data["display"], data.get("vendor", ""), sid))
+    print(data.get("summary", ""))
+    print("=" * 66)
+    print("Модели: %s" % data.get("models", ""))
+    print("Файл правил проекта: %s" % data.get("context_file", ""))
+    if data.get("rules"):
+        print("\nПРАВИЛА СРЕДЫ (добавляются к правилам модели):")
+        for r in data["rules"]:
+            print("• %s" % r["title"])
+            print("  %s" % r["source"])
+    h = data.get("harness")
+    if h:
+        print("\nХАРНЕСС (%s): когда какая команда" % h.get("cli", ""))
+        for c in h.get("commands", []):
+            print("  [%s] %s → %s" % (c.get("when"), c.get("title"), c.get("command")))
+            print("      %s" % c.get("source"))
+    e = data.get("effort")
+    if e:
+        print("\nУРОВЕНЬ УСИЛИЙ (%s): %s" % (e["cli"], e["set"]["command"].format(level="<уровень>")))
+        print("  уровни среды: %s" % " · ".join(e["levels"]))
+        print("  %s" % e["set"]["how"])
+        print("      %s" % e["set"]["source"])
+    print("")
 
 
 def _print_effort(e, gens):
@@ -334,7 +409,10 @@ def cmd_update(args):
 
 def cmd_audit(args):
     from .audit import audit_paths, render_audit
-    res = audit_paths(args.paths, model=args.model)
+    surface = _surface_arg(args)
+    if surface is False:
+        return 2
+    res = audit_paths(args.paths, model=args.model, surface=surface)
     if args.json:
         print(json.dumps(res, ensure_ascii=False, indent=2))
     else:
@@ -361,7 +439,7 @@ def cmd_migrate(args):
 def build_parser():
     p = argparse.ArgumentParser(
         prog="nativeprompt",
-        description="Перепиши промпт под родной диалект твоей модели (Claude Code / Codex) по офиц. правилам вендора — и объясни почему.",
+        description="Перепиши промпт под родной диалект твоей модели (Claude Code / Codex / Gemini / DeepSeek, а также в Antigravity и DeepSeek Harness) по офиц. правилам вендора — и объясни почему.",
     )
     p.add_argument("--version", action="version", version="nativeprompt " + __version__)
     sub = p.add_subparsers(dest="command")
@@ -369,6 +447,7 @@ def build_parser():
     pi = sub.add_parser("improve", help="переписать промпт под текущую модель + объяснить")
     pi.add_argument("prompt", nargs="?", help="текст промпта (или из stdin)")
     pi.add_argument("--model", help="целевая модель: claude-opus-5 / gpt-5.6 / codex …")
+    pi.add_argument("--cli", help="среда запуска, если это не родной CLI модели: antigravity | dsh")
     pi.add_argument("--json", action="store_true", help="выдать отчёт как JSON")
     pi.add_argument("--no-metaprompt", action="store_true", help="без блока мета-промпта")
     pi.add_argument("--verify", action="store_true",
@@ -381,7 +460,7 @@ def build_parser():
     pd.set_defaults(func=cmd_detect)
 
     pr = sub.add_parser("rules", help="показать правила + источники")
-    pr.add_argument("family", nargs="?", help="claude | codex | gemini | grok | kimi | qwen (по умолчанию — все)")
+    pr.add_argument("family", nargs="?", help="claude | codex | gemini | deepseek | grok | kimi | qwen, или среда: antigravity | dsh (по умолчанию — все)")
     pr.set_defaults(func=cmd_rules)
 
     pc = sub.add_parser("coverage", help="сколько правил закрывается на ваших промптах")
@@ -392,13 +471,16 @@ def build_parser():
     pc.set_defaults(func=cmd_coverage)
 
     pin = sub.add_parser("install", help="поставить навык для Claude Code и приложения")
-    pin.add_argument("--dir", help="куда ставить (по умолчанию ~/.claude/skills)")
+    pin.add_argument("--for", dest="target", choices=sorted(_КАТАЛОГ_НАВЫКОВ), default="claude",
+                     help="для какой среды ставить навык: claude (по умолчанию), antigravity, dsh")
+    pin.add_argument("--dir", help="куда ставить (по умолчанию каталог навыков выбранной среды)")
     pin.add_argument("--force", action="store_true", help="перезаписать существующий")
     pin.set_defaults(func=cmd_install)
 
     pa = sub.add_parser("audit", help="проверить CLAUDE.md, AGENTS.md, скиллы и память: файл:строка: правило")
     pa.add_argument("paths", nargs="+", help="файлы или каталоги")
     pa.add_argument("--model", help="целевая модель: claude-fable-5-2 / gpt-6.1-sol …")
+    pa.add_argument("--cli", help="среда запуска, если это не родной CLI модели: antigravity | dsh")
     pa.add_argument("--json", action="store_true")
     pa.add_argument("--fail-on", choices=["never", "any"], default="never",
                     help="any — код 1 при любой находке (для CI и pre-commit)")

@@ -16,7 +16,7 @@
 import os
 import re
 
-from . import detect as _detect
+from . import catalog, detect as _detect
 from .analyze import analyze
 
 #: Детекторы фраз, которые имеют смысл в постоянных инструкциях. Детекторы
@@ -25,10 +25,11 @@ AUDIT_CHECKS = frozenset({
     "think_less", "approval_rule", "absolute_rule", "delegate_push",
     "token_budget", "treat_done", "hard_style_limit", "discourage_tools",
     "hold_findings", "think_hard", "keep_going", "forced_cot",
-    "show_thinking", "antiformatting",
+    "show_thinking", "antiformatting", "concise_request",
 })
 
-#: Имена файлов инструкций у шести харнессов, которые знает инструмент.
+#: Имена файлов инструкций у харнессов, которые знает инструмент (Antigravity
+#: читает AGENTS.md и GEMINI.md, DeepSeek Harness — AGENTS.md и CLAUDE.md).
 _ИМЕНА = {"claude.md", "claude.local.md", "agents.md", "gemini.md", "qwen.md", "skill.md"}
 #: Каталоги, где каждый .md — инструкция: агенты, команды, правила, память.
 _КАТАЛОГИ = {"agents", "commands", "rules", "memory", "skills"}
@@ -113,9 +114,12 @@ def audit_text(text, target, path="<stdin>"):
     return out
 
 
-def audit_paths(paths, model=None, target=None):
+def audit_paths(paths, model=None, target=None, surface=None):
     if target is None:
         target = _detect.resolve(model)
+    if surface and target.get("family"):
+        sid = catalog.surface_for(surface) or surface
+        target = dict(target, surface_id=sid, cli=catalog.load_surface(sid)["display"])
     if not target.get("family"):
         return {"error": "model_unknown", "target": target, "files": [], "findings": []}
     находки, пропущены, нет = [], [], []

@@ -1,0 +1,50 @@
+{
+  "family": "deepseek",
+  "vendor": "DeepSeek",
+  "display": "DeepSeek Harness",
+  "surface": "DeepSeek Harness (открытая агентная среда DeepSeek) и API DeepSeek. Правила запуска: из документации репозитория deepseek-harness, параметры модели: из API-документации DeepSeek.",
+  "context_file": "AGENTS.md",
+  "default_surface": "dsh",
+  "rules_version": "2026-12-05",
+  "vendor_publishes_model_rules": false,
+  "coverage_note": "DeepSeek не публикует правил промптинга для своих моделей: документация API описывает режим мышления, параметры и цены. Поэтому своих правил у семейства нет, а советы по запуску и файлу правил проекта идут от среды DeepSeek Harness. Выдумывать правила за вендора инструмент не станет.",
+  "detect": {
+    "id_prefixes": [
+      "deepseek"
+    ],
+    "aliases": [
+      "deepseek",
+      "deepseek-v4",
+      "deepseek-flash",
+      "deepseek-pro"
+    ]
+  },
+  "generations": {
+    "deepseek-v4-pro": {
+      "match": [
+        "deepseek-v4-pro",
+        "v4-pro"
+      ],
+      "label": "DeepSeek V4 Pro",
+      "note": "Модель DeepSeek-V4-Pro, контекст 1M. Мышление включено по умолчанию, уровень high; уровни low, high, max (minimal и medium сервер считает за low и high, xhigh за high, ultra за max). В режиме мышления temperature и штрафы не действуют. Изображения не принимает."
+    },
+    "deepseek-flash": {
+      "match": [
+        "deepseek-flash",
+        "deepseek-v4-flash",
+        "v4.1-flash",
+        "v4-flash"
+      ],
+      "label": "DeepSeek V4.1 Flash",
+      "note": "Имя модели в API: deepseek-flash, сейчас это DeepSeek-V4.1-Flash. Старые имена deepseek-v4-flash и deepseek-v4-flash-vision-exp еще принимаются, но модели сняты, запросы обслуживает V4.1 Flash. Контекст 1M, принимает изображения. Мышление по умолчанию high, уровни low, high, max."
+    },
+    "deepseek": {
+      "match": [
+        "deepseek"
+      ],
+      "label": "DeepSeek (модель не указана)",
+      "note": "Модель DeepSeek не названа. В API сейчас две: deepseek-flash и deepseek-v4-pro."
+    }
+  },
+  "rules": []
+}

@@ -53,9 +53,9 @@ def fit_level(wanted, levels):
 def recommend_effort(target, shape):
     """Вернуть рекомендацию уровня усилий для модели и формы задачи.
 
-    None — у семейства нет блока "effort" (Gemini, Grok, Kimi, Qwen): данных о
-    том, как вендор советует выбирать уровень, у инструмента нет, и выдумывать
-    их он не станет.
+    None — у семейства нет блока "effort" (Grok, Kimi, Qwen, DeepSeek): данных
+    о том, как вендор советует выбирать уровень, у инструмента нет, и
+    выдумывать их он не станет.
     """
     family = target.get("family")
     if not family:
@@ -67,6 +67,11 @@ def recommend_effort(target, shape):
     by_shape = eff["by_shape"]
     gen = target.get("generation")
     model = eff["models"].get(gen) if gen else None
+    # У Gemini данные об уровнях есть только для линейки Gemini 4. Для
+    # Gemini 2.5 или модели без версии совет был бы выдумкой: молчим, как
+    # молчат семейства без блока "effort" вовсе.
+    if model is None and eff.get("models_only"):
+        return None
     # Совет под форму задачи бывает своим у модели. В Claude Code дефолт
     # Fable 5.2, Sonnet 5.5 и Haiku 5.5 — medium, а для долгой работы без
     # человека вендор советует им high: на medium они чаще закрывают ход
@@ -98,7 +103,7 @@ def recommend_effort(target, shape):
         # Модель известна, и у вендора прямо сказано, что effort у неё нет.
         rec.update(supported=False, why=eff["unsupported"]["text"],
                    source=eff["unsupported"]["source"], raise_when=None, caution=None)
-        return rec
+        return _в_среде(rec, target)
 
     # `levels: None` — вендор не публикует список уровней этой модели (так у
     # GPT-5.6 в Codex). Тогда уровень не подгоняем: подгонять не к чему.
@@ -114,7 +119,7 @@ def recommend_effort(target, shape):
             # разный, угадывать его нельзя; конкретный совет вроде low — можно.
             rec["unknown_default"] = eff["unknown_default"]
             rec["command"] = eff["set"]["command"].format(level="‹уровень›")
-            return rec
+            return _в_среде(rec, target)
         level = default
     elif levels is None:
         # Какие уровни у модели есть, неизвестно: советуем как есть и прямо
@@ -144,4 +149,35 @@ def recommend_effort(target, shape):
     rec["level"] = level
     шаблон = (advice.get("commands") or {}).get(level) or eff["set"]["command"]
     rec["command"] = шаблон.format(level=level)
+    return _в_среде(rec, target)
+
+
+def _в_среде(rec, target):
+    """Перенести совет в среду, которую человек назвал явно.
+
+    Уровень советует вендор модели, а ставят его командой среды: в Antigravity
+    это `/effort <уровень>`. Список уровней среды шире списка любой модели, и
+    сверх него среда ничего не примет, поэтому уровень подгоняется под него
+    той же лестницей. Каких уровней нет у конкретной модели, среда покажет
+    сама: `/effort` без аргумента выводит доступные.
+    """
+    surface = target.get("surface_id")
+    if not surface or rec is None:
+        return rec
+    eff = catalog.load_surface(surface).get("effort")
+    if not eff:
+        return rec
+    rec["cli"] = eff["cli"]
+    if not rec.get("supported") or rec.get("level") is None:
+        rec["command"] = eff["set"]["command"].format(level="‹уровень›")
+        return rec
+    level = fit_level(rec["level"], eff["levels"])
+    if level != rec["level"]:
+        rec["surface_note"] = {
+            "text": eff["fallback"].format(wanted=rec["level"], level=level),
+            "source": eff["set"]["source"],
+        }
+        rec["is_default"] = False
+    rec["level"] = level
+    rec["command"] = eff["set"]["command"].format(level=level)
     return rec

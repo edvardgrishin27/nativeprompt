@@ -67,6 +67,8 @@ FROZEN = {
         "sonnet55-ideas-first",
         "sonnet55-no-show-thinking",
         "sonnet55-verify-changes",
+        # 05.12.2026: у Haiku 5.5 появилась категория отказа reasoning_extraction
+        "haiku55-no-show-thinking",
     },
     "openai": {
         "codex-no-forced-cot", "codex-outcome-contract", "codex-lean",
@@ -75,9 +77,16 @@ FROZEN = {
         # GPT-6 Astra, добавлены осознанно 07.09.2026 по гайду вендора
         "astra-bias-to-action", "astra-user-over-skill",
         "astra-slop-blocklist", "astra-tests-restraint",
+        # GPT-6.2 Astra и Sol, добавлены осознанно 05.12.2026 по гайду вендора
+        "gpt62-concise-revisit", "gpt62-act-within-scope", "gpt62-self-contained-answer",
+        "gpt62-code-conventions", "gpt62-frontend-look", "gpt62-audience",
     },
     "gemini": {"gemini-context-file", "gemini-no-persuasion", "gemini-question-last",
-               "gemini-one-delimiter-style", "gemini-no-reasoning-in-response"},
+               "gemini-one-delimiter-style", "gemini-no-reasoning-in-response",
+               # Gemini 4, 05.12.2026: страницы моделей с таблицей уровней мышления
+               "gemini4-thinking-level"},
+    # Правил промптинга DeepSeek не публикует; советы идут от среды DeepSeek Harness.
+    "deepseek": set(),
     "grok": {"grok-context-file"},
     "kimi": {"kimi-context-file", "kimi-output-contract", "kimi-delimiters"},
     "qwen": {"qwen-context-file"},
@@ -88,7 +97,7 @@ VALID_WHEN = {"trivial", "normal", "planning", "goal", "loop", "workflow", "anyt
 VALID_SHAPES = VALID_WHEN | {"normal"}
 
 
-ВСЕ_СЕМЕЙСТВА = ["claude", "openai", "gemini", "grok", "kimi", "qwen"]
+ВСЕ_СЕМЕЙСТВА = ["claude", "openai", "gemini", "deepseek", "grok", "kimi", "qwen"]
 
 
 def test_families_present():
@@ -120,7 +129,8 @@ def test_rule_shape(family):
 @pytest.mark.parametrize("family", ВСЕ_СЕМЕЙСТВА)
 def test_harness_valid(family):
     data = catalog.load_family(family)
-    h = data.get("harness")
+    # Семейство без своего CLI берёт команды у родной среды (DeepSeek → dsh).
+    h = data.get("harness") or catalog.load_surface(data["default_surface"]).get("harness")
     assert h and h.get("commands")
     whens = {c["when"] for c in h["commands"]}
     assert whens <= VALID_WHEN, f"{family}: неизвестная ветка {whens - VALID_WHEN}"
@@ -317,7 +327,7 @@ def test_readme_не_расходится_с_числом_страниц():
     from nativeprompt.update import _all_urls
 
     сколько = len(_all_urls())
-    for имя in ("README.md", "README.en.md"):
+    for имя in ("docs/reference.ru.md", "docs/reference.en.md"):
         текст = io.open(имя, encoding="utf-8").read()
         for m in _re.finditer(r"\(из (\d+)\)|\(of (\d+)\)", текст):
             число = m.group(1) or m.group(2)
@@ -332,7 +342,7 @@ def test_русский_readme_перечисляет_все_флаги_update()
 
     подкоманды = build_parser()._subparsers._group_actions[0].choices
     флаги = {д for д in подкоманды["update"]._option_string_actions if д.startswith("--")}
-    текст = io.open("README.md", encoding="utf-8").read()
+    текст = io.open("docs/reference.ru.md", encoding="utf-8").read()
     строка = [l for l in текст.split("\n") if "Флаги `update`" in l]
     assert строка, "исчезла строка про флаги update"
     for флаг in флаги - {"--help"}:
@@ -391,7 +401,8 @@ def test_claims_не_врёт_ни_про_один_счётчик_тестов()
     счёт = Counter(l.split("::")[0].split("/")[-1] for l in строки)
     всего = len(строки)
 
-    for имя in ("CLAIMS.md", "CLAIMS.ru.md", "README.md", "README.en.md"):
+    for имя in ("CLAIMS.md", "CLAIMS.ru.md", "README.md", "README.en.md", "README.zh-CN.md",
+                "docs/reference.ru.md", "docs/reference.en.md"):
         текст = io.open(имя, encoding="utf-8").read()
 
         # Разбивка: «NNN тестов в `tests/<файл>.py`» на любом языке.

@@ -926,6 +926,21 @@ def _c_think_hard(p, low, t):
     return next(_без_отрицания(_THINK_HARD, p), None) is not None
 
 
+#: Просьба писать коротко. GPT-6.2 и так пишет короче и прямее прошлых
+#: моделей, и вендор при переезде советует пересмотреть строки вроде
+#: «be concise»: вместе с новой манерой они дают ответ суше, чем нужно.
+_CONCISE = re.compile(
+    r"(?i)(?:\bbe\s+(?:concise|brief|succinct|terse)\b|\bkeep\s+it\s+(?:short|brief|concise)\b|"
+    r"\b(?:будь|пиши|отвечай|ответь|излагай)\s+(?:предельно\s+|максимально\s+|очень\s+)?"
+    r"(?:кратк\w*|краток|коротк\w*|короток|лаконичн\w*|сжато|покороче|короче)|"
+    r"\b(?:кратко|коротко|лаконично|сжато)\s+и\s+по\s+делу\b)"
+)
+
+
+def _c_concise_request(p, low, t):
+    return next(_без_отрицания(_CONCISE, p), None) is not None
+
+
 #: «Не ленись, работай пока не закончишь». На большинстве моделей вендор
 #: считает это лишним; Fable 5.1, 5.2, Opus 5.5, Sonnet 5.5 и Haiku 5.5 на
 #: своих страницах, наоборот, советуют такой текст — там правило молчит.
@@ -1020,6 +1035,7 @@ _CHECKS = {
     "instruction_first_long": _c_instruction_first_long,
     "mixed_delimiters": _c_mixed_delimiters,
     "think_hard": _c_think_hard,
+    "concise_request": _c_concise_request,
     "keep_going": _c_keep_going,
     "undecided": _c_undecided,
     "no_stop_bound": _c_no_stop_bound,
@@ -1075,7 +1091,7 @@ _УЛИКИ = {
     "keep_going": _KEEP_GOING, "undecided": _UNDECIDED,
     "forced_cot": _FORCED_COT, "show_thinking": _SHOW_THINKING,
     "antiformatting": _ANTIFORMAT, "ideas_request": _IDEAS_REQUEST,
-    "report_request": _REPORT_WORD,
+    "report_request": _REPORT_WORD, "concise_request": _CONCISE,
 }
 _УЛИК_НА_ПРАВИЛО = 5
 
@@ -1086,6 +1102,7 @@ _ИСКАТЕЛИ = {
     "absolute_rule": _абсолюты_без_причины,
     "delegate_push": lambda p: _без_отрицания(_DELEGATE_PUSH, p),
     "think_hard": lambda p: _без_отрицания(_THINK_HARD, p),
+    "concise_request": lambda p: _без_отрицания(_CONCISE, p),
     "forced_cot": lambda p: _без_отрицания(_FORCED_COT, p),
 }
 
@@ -1558,7 +1575,13 @@ def analyze(prompt, target, evidence_limit=_УЛИК_НА_ПРАВИЛО):
     # копией, чтобы не мутировать target вызывающей стороны.
     # `has_code_block` считаем по СЫРОМУ тексту: ниже он будет замаскирован, и
     # спросить «есть ли здесь блок кода» станет уже не у кого.
-    target = dict(target, context_file=data.get("context_file"),
+    # Среда запуска (Antigravity, DeepSeek Harness) читает свой файл правил
+    # проекта, и совет про контекстный файл обязан назвать именно его.
+    surface = catalog.surface_of(family, target.get("surface_id"))
+    context_file = data.get("context_file")
+    if surface:
+        context_file = catalog.load_surface(surface).get("context_file", context_file)
+    target = dict(target, context_file=context_file,
                   has_code_block=_смешаны_текст_и_код(prompt))
     исходный = prompt
     prompt = mask_code(prompt)             # код — данные, а не инструкции
@@ -1568,7 +1591,7 @@ def analyze(prompt, target, evidence_limit=_УЛИК_НА_ПРАВИЛО):
     # поколение + те, чьи правила вендор объявил применимыми к нему (rules_of):
     # Mythos 5 ключуется на страницу Fable 5, Opus 4.7 — на guidance Opus 4.8
     scopes = catalog.scopes_for(family, target.get("generation"))
-    for rule in data.get("rules", []):
+    for rule in catalog.rules_for(family, surface):
         scope = rule.get("scope", "family")
         if scope != "family" and scope not in scopes:
             continue
@@ -1607,6 +1630,15 @@ def analyze(prompt, target, evidence_limit=_УЛИК_НА_ПРАВИЛО):
     # сохраняется, и набор находок от неё не меняется, меняется только
     # очередь. Сортируем здесь, в единственном месте, где находки рождаются:
     # тогда одну и ту же очередь видят и отчёт, и мета-промпт, и хук.
+    # Новый гайд вендора иногда говорит то же, что старое правило семейства,
+    # но точнее (GPT-6.2 про автономность против общего совета Codex). Две
+    # вставки об одном человеку не нужны: правило поколения объявляет, какое
+    # правило семейства оно заменяет (`supersedes`), и старое уходит.
+    заменены = set()
+    for rule in catalog.rules_for(family, surface):
+        if any(f["id"] == rule["id"] for f in findings):
+            заменены.update(rule.get("supersedes", []))
+    findings = [f for f in findings if f["id"] not in заменены]
     findings.sort(key=lambda f: f["priority"])
     return findings
 

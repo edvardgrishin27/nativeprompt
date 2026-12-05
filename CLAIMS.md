@@ -20,24 +20,27 @@ Keying is by **family + generation**, so an id the cheatsheet has never seen (`c
 
 ### Rules come from vendor documentation
 
-Every rule in `nativeprompt/rules/*.json` carries a `source` URL pointing at an official vendor page (Anthropic, OpenAI, Google, Moonshot). There are **79 rules** today across six families:
+Every rule in `nativeprompt/rules/*.json` carries a `source` URL pointing at an official vendor page (Anthropic, OpenAI, Google, Moonshot; for the run environments, Google Antigravity and DeepSeek Harness). There are **87 rules** today across seven families, plus 4 environment rules:
 
 | Family | Rules | Scope split | Harness recommendations |
 |---|---|---|---|
-| Claude Code (`claude.json`) | 57 | 12 family-wide + 45 pinned to a generation (`fable-5-2`, `sonnet-5-5`, `haiku-5-5`, `opus-5-5`, `opus-5`, `fable-5-1`, `fable-5`, `opus-4.8`, `sonnet-5`) | 6 |
-| Codex (`openai.json`) | 12 | 8 family-wide + 4 for the `gpt-6-astra` line (inherited by Sol, Luna, GPT-6.1 Sol and Terra) | 6 |
-| Gemini CLI | 5 | family-wide; 4 from Google's Gemini 3 prompting principles | 7–8 |
+| Claude Code (`claude.json`) | 58 | 12 family-wide + 46 pinned to a generation (`fable-5-2`, `sonnet-5-5`, `haiku-5-5`, `opus-5-5`, `opus-5`, `fable-5-1`, `fable-5`, `opus-4.8`, `sonnet-5`) | 6 |
+| Codex (`openai.json`) | 18 | 8 family-wide + 4 for the `gpt-6-astra` line (inherited by Sol, Luna, GPT-6.1 Sol and Terra) + 6 for the `gpt-6.2-astra` line (inherited by GPT-6.2 Sol) | 6 |
+| Gemini CLI | 6 | 5 family-wide (4 from Google's Gemini 3 prompting principles) + 1 for the Gemini 4 line | 7–8 |
+| DeepSeek | 0 | the vendor publishes no prompting rules; advice comes from the DeepSeek Harness environment | 6 |
 | Kimi Code | 3 | family-wide; 2 from Moonshot's prompt best practices | 7–8 |
 | Grok, Qwen | 1 each | family-wide | 7–8 |
 
-The imbalance is stated plainly: the last four are stubs carrying a run-mode
+Run environments (`_surfaces.json`): Antigravity has 3 rules and 7 harness recommendations, DeepSeek Harness has 1 rule and 6 recommendations. An environment rule never duplicates a model-vendor rule on the same check: the model vendor wins.
+
+The imbalance is stated plainly: the last five families are stubs carrying a run-mode
 recommendation, not full sets. Claiming the same depth for them would be false.
 
 A test asserts every rule has `id`, `title`, `why`, `source`, `check`, `action`; that `source` is `https://`; and that `check` names a detector that actually exists in `analyze.py`. A second test freezes the rule id sets, so the cheatsheet cannot grow or shrink silently.
 
 The 25 distinct URLs used as rule, harness and generation-page sources, plus the 24 URLs in the self-update manifest, all returned **HTTP 200** when checked on 2026‑07‑30.
 
-> Verified by: `nativeprompt rules`, `nativeprompt/rules/_sources.json`, and 92 tests in `tests/test_rules.py`.
+> Verified by: `nativeprompt rules`, `nativeprompt/rules/_sources.json`, and 97 tests in `tests/test_rules.py`.
 
 ### Each edit is explained with a link
 
@@ -65,7 +68,7 @@ Every piece of advice links the vendor's documentation, like the rules do — bl
 
 ### Self-update actually fetches
 
-`nativeprompt update` downloads the 42 canonical `.md` / `llms.txt` vendor pages listed in `rules/_sources.json`, hashes them with SHA‑256, and diffs against `rules/_snapshot.json`. It exits non‑zero when something changed or is new, so CI can fail on it; `.github/workflows/update-rules.yml` runs it weekly.
+`nativeprompt update` downloads the 68 canonical `.md` / `llms.txt` vendor pages listed in `rules/_sources.json`, hashes them with SHA‑256, and diffs against `rules/_snapshot.json`. It exits non‑zero when something changed or is new, so CI can fail on it; `.github/workflows/update-rules.yml` runs it weekly.
 
 A real run on 2026‑07‑30: **14 fetched — 9 unchanged, 1 changed, 4 new, 0 unreachable → action needed.** That is the mechanism working, not a passing grade: it means a maintainer owes the cheatsheet a review pass.
 
@@ -127,7 +130,7 @@ Findings also gained an order. It used to be the order of lines in the rule file
 
 Both fields travel with the finding, so every finding in `--json` gained `unless` and `priority`. Keys were only added: nothing was renamed or removed, and existing consumers keep working.
 
-> Verified by: 92 tests in `tests/test_rules.py`. For every rule whose `action` is `warn` or `restructure`, the clause is non-empty, longer than twenty characters, names a condition, does not restate `why`, and is not shared with any other rule — a guard against a template written to satisfy the test, with the openings checked separately. Every rule has a priority, all three levels are in use, and the finding order is non-decreasing and stable over the corpus × 3 models. The clause is verified on all three outputs, including a real run of `hooks/nativeprompt_hook.py`.
+> Verified by: 97 tests in `tests/test_rules.py`. For every rule whose `action` is `warn` or `restructure`, the clause is non-empty, longer than twenty characters, names a condition, does not restate `why`, and is not shared with any other rule — a guard against a template written to satisfy the test, with the openings checked separately. Every rule has a priority, all three levels are in use, and the finding order is non-decreasing and stable over the corpus × 3 models. The clause is verified on all three outputs, including a real run of `hooks/nativeprompt_hook.py`.
 
 ### The tool can refuse to rewrite
 
@@ -181,7 +184,7 @@ A report where the model could not be resolved carries no card at all: with no f
 
 The key was only added: nothing was renamed or removed, and existing `--json` consumers keep working.
 
-> Verified by: 479 tests in `tests/test_meta.py`. Every scalar field is non-empty over the whole corpus × 3 models, the list fields contain only ids from the rule sheet, and `applied ⊆ findings`; a separate test catches degeneration (lists that are empty across the entire corpus would pass a type check). The card matches the report field by field — it is an extract, not a second analysis: this project has already been burned by two copies of one regex and two copies of one placeholder character. The hash is stable between runs, changes on a single character, and agrees across both CLI doors. The rules version is checked against the rule file itself for every family, the package version against `pyproject.toml`. The generation signal is pinned on five models, `alias-unresolved` included.
+> Verified by: 480 tests in `tests/test_meta.py`. Every scalar field is non-empty over the whole corpus × 3 models, the list fields contain only ids from the rule sheet, and `applied ⊆ findings`; a separate test catches degeneration (lists that are empty across the entire corpus would pass a type check). The card matches the report field by field — it is an extract, not a second analysis: this project has already been burned by two copies of one regex and two copies of one placeholder character. The hash is stable between runs, changes on a single character, and agrees across both CLI doors. The rules version is checked against the rule file itself for every family, the package version against `pyproject.toml`. The generation signal is pinned on five models, `alias-unresolved` included.
 
 ---
 
@@ -314,10 +317,10 @@ Separately, on why the project's own tests missed all of this. There were 67 and
 ## How to verify
 
 ```bash
-# 1. Test suite — 2749 tests, no dependencies beyond pytest
+# 1. Test suite — 2815 tests, no dependencies beyond pytest
 cd nativeprompt && python3 -m pytest -q
-# 2749 passed
-#   688 invariant · 528 hook budget · 479 reproducibility card · 361 self-check · 138 new-models · 22 audit · 92 rule integrity · 73 regressions · 71 effort level · 69 prompt-as-data · 32 detection · 30 opus-5.5-rules · 28 gpt-6-rules · 23 refusal · 23 capabilities · 23 fable-rules · 23 astra · 10 coverage · 10 install · 9 analysis · 8 rewrite · 6 harness · 3 update
+# 2815 passed
+#   688 invariant · 528 hook budget · 480 reproducibility card · 361 self-check · 138 new-models · 22 audit · 97 rule integrity · 73 regressions · 71 effort level · 69 prompt-as-data · 32 detection · 32 gpt-6.2-gemini-4-deepseek · 28 environments · 30 opus-5.5-rules · 28 gpt-6-rules · 23 refusal · 23 capabilities · 23 fable-rules · 23 astra · 10 coverage · 10 install · 9 analysis · 8 rewrite · 6 harness · 3 update
 
 # 2. Every rule with its official source — spot-check the links
 python3 -m nativeprompt rules claude

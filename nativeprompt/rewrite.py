@@ -251,6 +251,20 @@ def rewrite(prompt, target, findings, shape=None):
         "‹что должно получиться: длина в предложениях или пунктах, формат›")
     add("codex-outcome-contract", "output_format", "Формат результата и критерий «готово»",
         "‹желаемый результат + как проверить, что задача выполнена (напр. `npm test` exit 0)›")
+    # Antigravity: вендор среды советует назвать файлы и границы правки и
+    # закончить промпт проверкой, которую агент прогонит сам.
+    add("antigravity-name-files", "context", "Файлы и границы",
+        "‹какие файлы править и что оставить нетронутым›")
+    add("antigravity-runnable-check", "verification", "Проверка",
+        "‹команда, которую агент запустит сам: npm test, pytest или /browser›")
+    # GPT-6.2: три места, где вендор просит описать то, чего модель не знает.
+    # Содержание за автора не придумываем — оставляем плейсхолдер.
+    add("gpt62-code-conventions", "context", "Правила кода проекта",
+        "‹что переиспользовать, насколько узко править, когда писать новый тест›")
+    add("gpt62-frontend-look", "context", "Внешний вид",
+        "‹какие изображения и какая типографика (шрифт), если вид важен›")
+    add("gpt62-audience", "context", "Читатель",
+        "‹кто прочитает текст и какого контекста у него нет›")
     # `codex-agents-md` НЕ дописывает ничего — как и его четыре брата
     # (`gemini-context-file`, `qwen-context-file`, `kimi-context-file`,
     # `grok-context-file`), которые говорят ровно то же про свой файл правил.
@@ -284,6 +298,21 @@ def rewrite(prompt, target, findings, shape=None):
                           "«Можешь ли ты», «я хочу», «помоги мне» считай поручением, "
                           "а не приглашением обсудить."))
         applied.append("astra-bias-to-action")
+    # GPT-6.2: два абзаца из гайда вендора, сокращённые до сути. Оба про форму
+    # работы, поэтому дописываются готовым текстом.
+    if "gpt62-act-within-scope" in ids and not в_коде:
+        additions.append(("note", "До конца",
+                          "Не заканчивай ход, пока задача не сделана и есть разрешённый "
+                          "следующий шаг: делай его сам, а не предлагай. Спрашивай, только "
+                          "если заметно меняется объем задачи, ты заблокирован, решение за "
+                          "мной или действие необратимо. Разумные обратимые допущения "
+                          "делай сам и называй их."))
+        applied.append("gpt62-act-within-scope")
+    if "gpt62-self-contained-answer" in ids and not в_коде:
+        additions.append(("note", "Итог",
+                          "Итоговый ответ пиши заново для читателя, который не видел "
+                          "промежуточных сообщений: без сокращений и терминов из хода работы."))
+        applied.append("gpt62-self-contained-answer")
     if "astra-slop-blocklist" in ids and not в_коде:
         additions.append(("note", "Обороты",
                           "Не используй канцелярские связки и штампы: «стоит отметить», "
@@ -527,6 +556,8 @@ def build_metaprompt(prompt, target, findings, harness_rec=None):
     family = target.get("family")
     data = catalog.load_family(family) if family else {}
     cli = data.get("display", family or "модель")
+    if target.get("surface_id"):
+        cli = catalog.load_surface(target["surface_id"])["display"]
     label = target.get("model_id") or data.get("display", family or "текущая модель")
 
     rule_lines = []
