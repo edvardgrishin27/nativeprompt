@@ -6,7 +6,7 @@ Slash commands are shortcuts for agent workflows and tools. Type `/` in the prom
 
 The commands below are grouped by what you want to do, and each one links to its guide. **Available on** lists where you can use it: the Antigravity App (App), the Antigravity CLI (CLI), or IDE extensions. IDE extensions means VS Code, Visual Studio, and Eclipse unless noted. The standalone Antigravity IDE has the same commands as the VS Code extension.
 
-For every CLI command, including utilities such as `/clear`, `/help`, and `/model`, see [CLI commands](/docs/cli/reference).
+For keyboard shortcuts, CLI launch flags, and a single-page quick reference, see the [command cheat sheet](/docs/cheatsheet). For every CLI command, including utilities such as `/clear`, `/help`, and `/model`, see [CLI commands](/docs/cli/reference).
 
 ## Plan before you build
 
@@ -122,6 +122,7 @@ Check your quota and credits, and see what’s new in the CLI.
 
 ## Next steps
 
+*   [Command cheat sheet](/docs/cheatsheet): One-page quick reference for keyboard shortcuts, CLI launch flags, slash commands, and customization file paths.
 *   [CLI commands](/docs/cli/reference): Every CLI slash command, keyboard shortcut, and command-line flag.
 *   [Implementation plans](/docs/implementation-plan): Review and approve the plans that `/plan` creates.
 *   [Rules](/docs/rules) and [Skills](/docs/skills): Where `/learn` saves what the agent learns.

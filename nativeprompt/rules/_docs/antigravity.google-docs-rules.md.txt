@@ -14,9 +14,7 @@ Antigravity discovers rules in two scopes: your workspace, including parent fold
 
 Remote Agents
 
-`AGENTS.md` and `GEMINI.md` files in attached GitHub repositories and in your persistent remote `~/.gemini` directory load automatically in remote conversations.
-
-[Learn more](/docs/remote-agents#rules-and-skills).
+`AGENTS.md` and `GEMINI.md` files in attached GitHub repositories and in your persistent remote `~/.gemini` directory load automatically in remote conversations. [Learn more](/docs/remote-agents#rules-and-skills).
 
 ### Directory-scoped rules
 

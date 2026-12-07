@@ -126,6 +126,69 @@ Run `agy models` to list every model identifier available to your account. Becau
 
 Orchestrator keeps a single agent in your conversation and hands off between planning and execution within each turn. To have multiple agents work in parallel or check each other’s work, use [subagents](/docs/subagents), [Swarm](/docs/swarm), [Boost](/docs/boost), or [Teamwork](/docs/teamwork).
 
+## Bring your own Gemini API key
+
+If you sign in with a personal Google Account in the desktop **Antigravity App** (`v2.38.0+`), you can add your own Gemini API key from [Google AI Studio](https://aistudio.google.com/apikey) to run Gemini models directly against the Gemini Developer API. Use this option when you want local conversation model usage billed directly to your Gemini API account instead of drawing from your Antigravity plan quota.
+
+Availability
+
+Personal Gemini API keys in **Settings** > **Models** are available for **personal Google Accounts** in the desktop **Antigravity App** (`v2.38.0+`) only. They aren’t available for Google Workspace, [Gemini Enterprise](/docs/enterprise), [Pay As You Go](/docs/pay-as-you-go), or managed enterprise accounts. To use a Gemini API key in the terminal instead, refer to [Using a Gemini API key in Antigravity CLI](/docs/install?tab=cli#using-a-gemini-api-key).
+
+### Configure a Gemini API key in Antigravity App
+
+To add a personal Gemini API key, do the following:
+
+1.  Create a Gemini API key in [Google AI Studio](https://aistudio.google.com/apikey).
+2.  Sign in to the desktop **Antigravity App** (`v2.38.0+`) with your personal Google Account.
+3.  Open **Settings** > **Models** and locate the **API Keys** section above **Model Quota**.
+4.  Paste your key into the **Gemini API Key** field, then press Enter or click outside the field to save it automatically. Press Esc to discard an unsaved draft.
+5.  Click **Relaunch** next to the **Inactive — Relaunch to apply** notice (or restart Antigravity App manually). After relaunching, the status changes to **Active**.
+
+![API Keys section under Settings > Models in Antigravity App showing an active masked Gemini API key above model quota cards.](/assets/image/docs/models/byok-api-keys-settings.png)
+
+While your key is active, the model selector in local conversations displays **Using your Gemini API key** with a **Manage API Key** shortcut back to **Settings** > **Models** > **API Keys**:
+
+![Antigravity App model selector menu when a personal Gemini API key is active, listing Gemini models with the Using your Gemini API key note and Manage API Key shortcut.](/assets/image/docs/models/byok-model-selector.png)
+
+*   **Replace a saved key**: Paste the new key into **Gemini API Key**, press Enter (or click outside the field), and click **Relaunch** next to **Using previous key — Relaunch to update**.
+*   **Switch back to your Antigravity plan quota**: There is no enable/disable toggle or per-conversation switch. Click the **Delete key** (trash) icon in the **Gemini API Key** field, then click **Relaunch** next to **Key still active — Relaunch to stop**. To use your API key again later, paste and save it again and relaunch.
+
+### What uses your API key vs. your Antigravity plan
+
+While a personal Gemini API key is active in **Antigravity App**, you stay signed in to your Google Account, and **your API key always takes precedence over your Antigravity plan** for supported local features. Antigravity doesn’t consume your plan quota first, and it doesn’t automatically fall back to your plan if your API key hits a rate limit, runs out of quota, or returns an authentication error—requests fail until you fix or replace the key, or delete it and relaunch.
+
+Only local model inference and commit message generation route through your API key; other features continue using your Antigravity plan:
+
+| Feature | Billing and routing when API key is active |
+| --- | --- |
+| **Local conversations (agent models)** | Your personal Gemini API key (Gemini Developer API pricing) |
+| **Commit message generation** | Your personal Gemini API key (Gemini Developer API pricing) |
+| **Cloud (remote) conversations** | Your Antigravity plan quota and full plan model list |
+| **Voice mode, dictation, and other non-model features** | Your Antigravity plan quota |
+
+### Key storage
+
+Your Gemini API key is stored locally on your computer. The full key is write-only in Settings—after you save it, the input displays only a masked placeholder showing the last two characters:
+
+*   **macOS and Windows**: Stored in your operating system’s credential manager or keychain under the `antigravity.byok` service.
+*   **Linux**: Stored in a `0600` (owner read/write) file at `~/.config/antigravity/byok-secrets.json` (within your user configuration directory).
+
+### Limitations
+
+Keep the following limitations in mind when using a personal Gemini API key in **Antigravity App**:
+
+*   **Personal Google Accounts only**: Not supported for Google Workspace, [Gemini Enterprise](/docs/enterprise), [Pay As You Go](/docs/pay-as-you-go), or enterprise-managed accounts. Organizations should use Gemini Enterprise or Pay As You Go on Google Cloud instead.
+*   **Desktop Antigravity App (`v2.38.0+`) only**: The **API Keys** setting isn’t available on Antigravity Web, Android, IDE extensions, or CLI-launched web sessions. For CLI usage, set `modelProvider` and `GEMINI_API_KEY` as described in [Using a Gemini API key](/docs/install?tab=cli#using-a-gemini-api-key).
+*   **Sign-in required**: Unlike Antigravity CLI, Antigravity App requires you to remain signed in to your personal Google Account so account settings, cloud conversations, and non-model features continue to work.
+*   **Gemini models only for local conversations**: When your key is active, local conversations can only use Gemini models available on the Gemini Developer API. Third-party partner models (such as Claude and OpenAI models) are unavailable in local conversations until you delete the key and relaunch.
+*   **Local conversations only**: [Remote (cloud) agents](/docs/remote-agents) always use your Antigravity plan quota and plan model catalog rather than your personal API key.
+*   **No on/off toggle or automatic fallback**: Saving a key enables it at the next launch—there is no toggle to pause a saved key without deleting it, no per-conversation switch, and no automatic fallback to your Antigravity plan quota if the key hits a quota or rate limit or fails authentication. To switch back to your plan, delete the key and relaunch; to use the key again, re-enter it and relaunch.
+*   **Relaunch required**: Saving, replacing, or deleting a key takes effect only after you relaunch Antigravity App (routing is locked in at startup).
+*   **Not manageable over Remote Control**: Viewing API key status and saving or deleting keys are blocked over [Remote Control](/docs/remote-control).
+*   **Machine-scoped storage**: A saved key is stored per OS user login rather than per Google Account, though it is only activated when you are signed in with an eligible personal Google Account.
+*   **No custom endpoint URL in the App**: Antigravity App sends requests directly to the public Gemini Developer API. Custom Gemini-compatible base URLs (`GOOGLE_GEMINI_BASE_URL`) are supported in [Antigravity CLI](/docs/install?tab=cli#point-the-cli-to-a-custom-endpoint) only.
+*   **Validation happens on use**: Keys aren’t tested when saved. If a key is invalid, revoked, or lacks access to a model, requests fail when you send a message. Check the key in [Google AI Studio](https://aistudio.google.com/apikey) or replace or delete it under **Settings** > **Models** > **API Keys**.
+
 ## Additional models
 
 Antigravity uses other models for various parts of the stack that aren’t customizable:
