@@ -28,10 +28,13 @@ def _force_utf8_io():
     разбор падал. Хуже: символы вне cp1251 — стрелка «→», угловые кавычки «‹›» из
     плейсхолдеров — роняли команду целиком с UnicodeEncodeError, а не портили текст.
 
+    stdin тоже: промпт, поданный через pipe, на Windows иначе читается в cp1251
+    (PR #4).
+
     `errors="replace"` оставлен намеренно: даже на экзотической консоли команда обязана
     доработать до конца, а не упасть на одном символе.
     """
-    for stream in (sys.stdout, sys.stderr):
+    for stream in (sys.stdin, sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
             try:
                 stream.reconfigure(encoding="utf-8", errors="replace")

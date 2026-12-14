@@ -19,7 +19,9 @@ description: Улучшить/оптимизировать/переписать 
    ```bash
    printf '%s' "$PROMPT" | nativeprompt improve --model <модель> --json
    # в Antigravity или DeepSeek Harness: ... improve --model <модель> --cli antigravity --json
-   # если не установлен: python3 -m nativeprompt improve --model <модель> --json < файл_с_промптом
+   # если команды nativeprompt нет: pipx install nativeprompt (или pip install nativeprompt),
+   # затем повтори команду выше. `python3 -m nativeprompt` при установке через pipx не сработает:
+   # пакет лежит в отдельном окружении, и системный python3 его не видит
    ```
    Удобный путь: сохрани промпт во временный файл и подай его через `<`.
 
