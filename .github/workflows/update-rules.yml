@@ -46,7 +46,7 @@ jobs:
             echo "Снимки не изменились — PR не нужен."
             exit 0
           fi
-          BRANCH="rules-update-$(date +%Y%m%d)"
+          BRANCH="rules-update-$(date +%Y%m%d)-${{ github.run_number }}"
           git config user.name  "nativeprompt-bot"
           git config user.email "actions@github.com"
           git checkout -b "$BRANCH"
@@ -61,7 +61,8 @@ jobs:
             echo "Если изменение косметическое — просто влить PR: снимки уже обновлены."
             echo
             echo '```'
-            cat /tmp/np-report.txt
+            # GitHub не принимает описание PR длиннее 65536 знаков: режем отчет с запасом
+            python3 -c "import sys; t=open('/tmp/np-report.txt', encoding='utf-8').read(); print(t if len(t) <= 55000 else t[:55000] + '\n... отчет обрезан, полный текст в логе шага Check vendor docs')"
             echo '```'
           } > /tmp/np-body.md
           gh pr create \

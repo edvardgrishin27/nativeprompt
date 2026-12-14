@@ -28,7 +28,7 @@ Different models read the same text in different ways. Example: "think step by s
 |---|---|---|
 | Claude Fable 5.2 | no objection | keeps the phrase |
 | Claude Opus 5.5 | the phrase only delays the start of the answer | recommends to remove it |
-| GPT-6.2 Astra | the model reasons on its own, fixed steps decrease quality | recommends to remove it |
+| GPT-6.3 Astra | the model reasons on its own, fixed steps decrease quality | recommends to remove it |
 | Gemini 4 Neon | the thinking level sets the depth, the phrase is permitted | keeps the phrase |
 | DeepSeek V4 Pro | the vendor does not publish prompting rules | keeps the phrase |
 
@@ -106,7 +106,7 @@ To get the latest version from GitHub: `pipx install git+https://github.com/edva
 
 ```bash
 # check a prompt for a model
-nativeprompt improve "Refactor the payment module in src/pay.py" --model gpt-6.2-astra
+nativeprompt improve "Refactor the payment module in src/pay.py" --model gpt-6.3-astra
 
 # the same check in the Antigravity environment
 nativeprompt improve "Refactor the payment module in src/pay.py" --model gemini-4-neon --cli antigravity
@@ -115,7 +115,7 @@ nativeprompt improve "Refactor the payment module in src/pay.py" --model gemini-
 nativeprompt audit . --model claude-opus-5-5
 
 # see the rule changes when you move to a new model
-nativeprompt migrate --from gpt-6-astra --to gpt-6.2-astra
+nativeprompt migrate --from gpt-6.2-astra --to gpt-6.3-astra
 
 # show all rules and their sources
 nativeprompt rules
