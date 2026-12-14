@@ -29,7 +29,7 @@ Claude Code · Codex · Gemini CLI · Antigravity · DeepSeek Harness · Grok ·
 |---|---|---|
 | Claude Fable 5.2 | ничего против | оставляет |
 | Claude Opus 5.5 | фраза только отодвигает начало ответа | советует убрать |
-| GPT-6.2 Astra | модель рассуждает сама, навязанные шаги мешают | советует убрать |
+| GPT-6.3 Astra | модель рассуждает сама, навязанные шаги мешают | советует убрать |
 | Gemini 4 Neon | глубину задает уровень мышления, фраза допустима | оставляет |
 | DeepSeek V4 Pro | правил промптинга вендор не публикует | оставляет |
 
@@ -103,7 +103,7 @@ pipx install nativeprompt
 
 ```bash
 # проверить промпт под модель
-nativeprompt improve "Переделай модуль оплаты в src/pay.py" --model gpt-6.2-astra
+nativeprompt improve "Переделай модуль оплаты в src/pay.py" --model gpt-6.3-astra
 
 # то же, но в среде Antigravity
 nativeprompt improve "Переделай модуль оплаты в src/pay.py" --model gemini-4-neon --cli antigravity
@@ -112,26 +112,29 @@ nativeprompt improve "Переделай модуль оплаты в src/pay.py
 nativeprompt audit . --model claude-opus-5-5
 
 # что меняется при переходе на новую модель
-nativeprompt migrate --from gpt-6-astra --to gpt-6.2-astra
+nativeprompt migrate --from gpt-6.2-astra --to gpt-6.3-astra
 
 # все правила и их источники
 nativeprompt rules
 ```
 
-Пример вывода для GPT-6.2 Astra:
+Пример вывода для GPT-6.3 Astra:
 
 ```text
-ЧТО УЛУЧШИТЬ (2, сначала важное):
-1. [+] Код: опишите правила проекта
-   правило: https://developers.openai.com/api/docs/guides/latest-model/gpt-6.2-astra#coding-style
-2. [!] GPT-6.2 и так пишет коротко: пересмотрите «будь краток»
-   правило: https://developers.openai.com/api/docs/guides/latest-model/gpt-6.2-astra#writing-style
+ЧТО УЛУЧШИТЬ (1, сначала важное):
+1. [!] GPT-6.3: общие указания про оформление, стиль кода и дизайн проверьте заново
+   правило: https://developers.openai.com/api/docs/guides/latest-model/gpt-6.3-astra#prompting-best-practices
+[+] GPT-6.3: скажите, как проверить результат и что делать при блокировке
+    правило: https://developers.openai.com/api/docs/guides/latest-model/gpt-6.3-astra#task-completion
+[+] GPT-6.3: долгая работа, договоритесь об обновлениях
+    правило: https://developers.openai.com/api/docs/guides/latest-model/gpt-6.3-astra#progress-updates
 
 УЛУЧШЕННЫЙ ПРОМПТ:
-Будь краток. Переделай модуль оплаты в src/pay.py: вынеси расчет комиссии и обнови вызовы
+Доведи до конца рефакторинг модуля оплаты в src/pay.py: вынеси расчет комиссии и обнови вызовы. Оформляй ответ markdown-заголовками
 
-## Правила кода проекта
-‹что переиспользовать, насколько узко править, когда писать новый тест›
+(До конца: Сначала определи, как проверишь результат. Если путь заблокирован, попробуй другой подход в пределах задачи и продолжай; ...)
+
+(Обновления: В начале коротко опиши план. По ходу работы примерно раз в минуту давай короткое обновление ...)
 ```
 
 `[+]` значит «инструмент дописал», `[!]` значит «вендор советует убрать, решать вам».

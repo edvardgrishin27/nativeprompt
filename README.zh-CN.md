@@ -26,7 +26,7 @@ Claude Code · Codex · Gemini CLI · Antigravity · DeepSeek Harness · Grok ·
 |---|---|---|
 | Claude Fable 5.2 | 没有反对 | 保留 |
 | Claude Opus 5.5 | 这句话只会推迟回答的开始 | 建议删除 |
-| GPT-6.2 Astra | 模型会自己推理，强加的步骤反而有害 | 建议删除 |
+| GPT-6.3 Astra | 模型会自己推理，强加的步骤反而有害 | 建议删除 |
 | Gemini 4 Neon | 思考深度由思考级别决定，这句话可以保留 | 保留 |
 | DeepSeek V4 Pro | 厂商没有公布提示词规则 | 保留 |
 
@@ -93,7 +93,7 @@ pipx install nativeprompt
 
 ```bash
 # 按模型检查提示词
-nativeprompt improve "Refactor the payment module in src/pay.py" --model gpt-6.2-astra
+nativeprompt improve "Refactor the payment module in src/pay.py" --model gpt-6.3-astra
 
 # 在 Antigravity 环境中检查
 nativeprompt improve "Refactor the payment module in src/pay.py" --model gemini-4-neon --cli antigravity
@@ -102,7 +102,7 @@ nativeprompt improve "Refactor the payment module in src/pay.py" --model gemini-
 nativeprompt audit . --model claude-opus-5-5
 
 # 换用新模型时哪些规则会变化
-nativeprompt migrate --from gpt-6-astra --to gpt-6.2-astra
+nativeprompt migrate --from gpt-6.2-astra --to gpt-6.3-astra
 
 # 显示全部规则及其来源
 nativeprompt rules
