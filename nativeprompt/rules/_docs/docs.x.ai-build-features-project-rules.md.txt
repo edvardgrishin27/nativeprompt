@@ -15,7 +15,7 @@ Grok loads rules in this order, with deeper files taking precedence on conflicts
 
 Within each directory, Grok reads any of `AGENTS.md`, `Agents.md`, `AGENT.md`, `CLAUDE.md`, `Claude.md`, and `CLAUDE.local.md`, plus every `*.md` file in a `.grok/rules/` directory. Files ignored by `.gitignore` are skipped, which keeps personal overrides like `CLAUDE.local.md` out of shared context.
 
-`.claude/rules/` and `.cursor/rules/` are read for compatibility, with one limit worth knowing: Grok loads only plain `*.md` files sitting directly in those directories, and it does not load `.mdc` files at all. Cursor project rules are written as `.mdc`, so a rule set written for Cursor produces no rules here. To carry those rules over, copy them into `.grok/rules/` as `*.md`, or move the content into an `AGENTS.md`. Every rule Grok does load from these directories is loaded in every session: frontmatter such as `globs` or `alwaysApply` is stripped rather than applied, and nested subdirectories are not searched.
+`.claude/rules/` and `.cursor/rules/` are read for compatibility, with one limit worth knowing: Grok loads only plain `*.md` files sitting directly in those directories, and it does not load `.mdc` files at all. Project rules written for the Grok Build desktop app use `.mdc`, so that rule set produces no rules here. To carry those rules over, copy them into `.grok/rules/` as `*.md`, or move the content into an `AGENTS.md`. Every rule Grok does load from these directories is loaded in every session: frontmatter such as `globs` or `alwaysApply` is stripped rather than applied, and nested subdirectories are not searched.
 
 A nested `AGENTS.md` scopes to its subtree, so a monorepo can carry different conventions per package:
 

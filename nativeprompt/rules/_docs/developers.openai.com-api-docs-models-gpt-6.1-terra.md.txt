@@ -119,7 +119,7 @@ Model IDs across cloud providers.
 | Provider | Model ID |
 | --- | --- |
 | [Amazon Bedrock](/api/docs/guides/amazon-bedrock) | `openai.gpt-6.1-terra` |
-| [Google Cloud](/api/docs/guides/google-cloud)<br>Private preview | `gpt-6.1-terra` |
+| [Google Cloud](/api/docs/guides/google-cloud) | `gpt-6.1-terra` |
 
 ## Rate limits
 

@@ -4,7 +4,10 @@
 
 ## Meet the models
 
-<ModelOverview />
+- **GPT-6.3 Astra** (Coding, design, and research). Extend an existing app, turn a sketch into a 3D model, or test a study’s assumptions with code.
+- **GPT-6.2 Sol** (Efficient everyday work). Write and test code, draft clear documents, and complete multistep workflows across apps.
+- **GPT-6.1 Terra** (Visual reasoning and computer use). Navigate desktop apps, write concise summaries, and fix narrowly scoped bugs.
+- **GPT-6 Luna** (Frequent, bounded tasks). Edit existing files, extract fields, and triage routine requests.
 
 Availability, tools, reasoning settings, and usage limits differ by product and
 model version. Check the [models available in ChatGPT](https://learn.chatgpt.com/docs/models) or the
@@ -25,9 +28,11 @@ model version. Check the [models available in ChatGPT](https://learn.chatgpt.com
 
 
 - For most tasks in ChatGPT Work or Codex, start with **GPT-6.2 Sol**.
-- Choose **GPT-6.2 Astra** for complex projects.
+- If **GPT-6.3 Astra** appears in your model picker, try it for complex projects. For example, ask it to build a screen from a mockup and test how it works in your app.
 - Use **GPT-6 Luna** for small, repeatable tasks, especially simple automations that run frequently.
 - Choose **GPT-6.1 Terra** when the task requires visual reasoning, such as navigating browser or desktop apps.
+
+If your picker shows **Light**, use it for the **Low** effort suggestions below.
 
 
 
@@ -54,38 +59,90 @@ You can find more details on recommended tasks per model and reasoning effort be
 
    Working through multistep tasks that need testing and revision along the way.
 
-6. **GPT-6.2 Astra · Low**
+6. **GPT-6.3 Astra · Low**
 
-   Turning a clear brief into polished work that's ready to use.
+   Turning a clear brief into polished work that follows your existing style and conventions.
 
-7. **GPT-6.2 Astra · Medium**
+7. **GPT-6.3 Astra · Medium**
 
-   Planning and carrying out complex projects, adjusting the approach as new information comes in.
+   Revising an app to match a mockup while keeping its existing features working.
 
-8. **GPT-6.2 Astra · Extra high**
+8. **GPT-6.3 Astra · Extra high**
 
-   Solving open-ended problems that require weighing trade-offs and testing assumptions.
+   Comparing conflicting studies and testing which assumptions could change your decision.
 
 **Model strengths**
 
-Farther from the center means a stronger fit for that type of work. The ratings are high-level estimates based on benchmarks, independently run task examples, and user feedback.
+Ratings are estimates drawn on benchmarks and task reviews.
 
 Models ordered by estimated fit for each type of work
 
 | Type of work | Models from strongest fit to weakest fit |
 | --- | --- |
-| 3D and design | GPT-6.2 Astra, GPT-6.2 Sol, GPT-6.1 Terra, GPT-6 Luna |
-| Software engineering | GPT-6.2 Astra, GPT-6.2 Sol, GPT-6.1 Terra, GPT-6 Luna |
-| Data analysis | GPT-6.2 Astra, GPT-6.2 Sol, GPT-6.1 Terra, GPT-6 Luna |
-| Creating deliverables | GPT-6.2 Astra, GPT-6.2 Sol, GPT-6.1 Terra, GPT-6 Luna |
-| Computer use | GPT-6.2 Astra, GPT-6.2 Sol, GPT-6.1 Terra, GPT-6 Luna |
-| Research decisions | GPT-6.2 Astra, GPT-6.2 Sol, GPT-6.1 Terra, GPT-6 Luna |
+| 3D and design | GPT-6.3 Astra (estimate), GPT-6.2 Sol (estimate), GPT-6.1 Terra (estimate), GPT-6 Luna (estimate) |
+| Software engineering | GPT-6.3 Astra, GPT-6.2 Sol, GPT-6.1 Terra, GPT-6 Luna |
+| Data analysis | GPT-6.3 Astra, GPT-6.2 Sol, GPT-6.1 Terra, GPT-6 Luna |
+| Creating deliverables | GPT-6.3 Astra (estimate), GPT-6.2 Sol, GPT-6.1 Terra, GPT-6 Luna |
+| Computer use | GPT-6.3 Astra (estimate), GPT-6.2 Sol, GPT-6.1 Terra, GPT-6 Luna |
+| Research decisions | GPT-6.3 Astra, GPT-6.2 Sol, GPT-6.1 Terra, GPT-6 Luna |
 
 ## Find the right model for your workflow
 
 Choose a task and a priority to see a suggested model and reasoning effort.
 
-<ModelRecommender client:load />
+**Creating deliverables**
+
+| Task | Get more usage | Balanced | Higher quality outputs |
+| --- | --- | --- | --- |
+| Make small edits to existing files | GPT-6 Luna · Low | GPT-6 Luna · Medium | GPT-6 Luna · High |
+| Create slides or spreadsheets | GPT-6 Luna · High | GPT-6.2 Sol · High | GPT-6.3 Astra · High |
+| Adapt existing content | GPT-6.1 Terra · Medium | GPT-6.2 Sol · Medium | GPT-6.2 Sol · High |
+| Create a coordinated set of files from input data | GPT-6.1 Terra · High | GPT-6.2 Sol · High | GPT-6.3 Astra · High |
+| Turn source material into a final output | GPT-6.2 Sol · Medium | GPT-6.2 Sol · High | GPT-6.3 Astra · High |
+| Create a high-quality, complex deliverable | GPT-6.2 Sol · High | GPT-6.3 Astra · High | GPT-6.3 Astra · Extra high |
+| Other | GPT-6.1 Terra · Medium | GPT-6.2 Sol · Medium | GPT-6.3 Astra · Medium |
+
+**Also consider** GPT-6.1 Terra · Medium for “Adapt existing content” (Balanced, Higher quality outputs). For concise rewriting from supplied material. Compare audience fit, voice, and useful detail.
+
+**Software engineering**
+
+| Task | Get more usage | Balanced | Higher quality outputs |
+| --- | --- | --- | --- |
+| Fix a well-scoped bug | GPT-6 Luna · Low | GPT-6.1 Terra · Low | GPT-6.2 Sol · Low |
+| Update or debug existing software | GPT-6.1 Terra · Medium | GPT-6.2 Sol · Medium | GPT-6.3 Astra · Extra high |
+| Build application features | GPT-6.2 Sol · Low | GPT-6.2 Sol · Medium | GPT-6.3 Astra · Extra high |
+| Migrate an app or service | GPT-6.2 Sol · Medium | GPT-6.2 Sol · High | GPT-6.3 Astra · Extra high |
+| Build polished applications | GPT-6.2 Sol · Medium | GPT-6.3 Astra · Medium | GPT-6.3 Astra · Extra high |
+| Other | GPT-6.2 Sol · Low | GPT-6.2 Sol · Medium | GPT-6.3 Astra · Extra high |
+
+**3D and design**
+
+| Task | Get more usage | Balanced | Higher quality outputs |
+| --- | --- | --- | --- |
+| Design a page or interface | GPT-6.3 Astra · Medium | GPT-6.3 Astra · High | GPT-6.3 Astra · Extra high |
+| Create editable 3D models | GPT-6.2 Sol · High | GPT-6.3 Astra · Medium | GPT-6.3 Astra · Extra high |
+| Animate a 3D model | GPT-6.3 Astra · Medium | GPT-6.3 Astra · Extra high | GPT-6.3 Astra · Max |
+| Build interactive 3D experiences | GPT-6.2 Sol · Extra high | GPT-6.3 Astra · High | GPT-6.3 Astra · Extra high |
+| Other | GPT-6.2 Sol · Medium | GPT-6.2 Sol · High | GPT-6.3 Astra · Extra high |
+
+**Research & analysis**
+
+| Task | Get more usage | Balanced | Higher quality outputs |
+| --- | --- | --- | --- |
+| Analyze data and solve problems | GPT-6.2 Sol · Medium | GPT-6.2 Sol · High | GPT-6.3 Astra · Extra high |
+| Organize information and prioritize work | GPT-6 Luna · Medium | GPT-6.1 Terra · Medium | GPT-6.1 Terra · High |
+| Search documents, messages, and emails | GPT-6 Luna · Medium | GPT-6 Luna · High | GPT-6 Luna · Extra high |
+| Research decisions and verify facts | GPT-6.2 Sol · Medium | GPT-6.2 Sol · High | GPT-6.3 Astra · Extra high |
+| Other | GPT-6.1 Terra · Medium | GPT-6.2 Sol · Medium | GPT-6.2 Sol · Extra high |
+
+**Computer use**
+
+| Task | Get more usage | Balanced | Higher quality outputs |
+| --- | --- | --- | --- |
+| Find visible controls in an app | GPT-6.1 Terra · Low | GPT-6.1 Terra · Medium | GPT-6.2 Sol · High |
+| Update specified records in an app | GPT-6.1 Terra · Low | GPT-6.1 Terra · Medium | GPT-6.2 Sol · High |
+| Test an app or website | GPT-6.1 Terra · Medium | GPT-6.1 Terra · High | GPT-6.2 Sol · High |
+| Other | GPT-6.1 Terra · Low | GPT-6.1 Terra · Medium | GPT-6.2 Sol · High |
 
 ## Experiment
 
