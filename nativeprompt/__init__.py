@@ -5,7 +5,7 @@
 Zero-deps, stdlib-only, детерминированное ядро. См. README.md.
 """
 
-__version__ = "0.12.1"
+__version__ = "0.13.0"
 
 from .catalog import load_family, available_families, RulesError
 from .detect import detect_model

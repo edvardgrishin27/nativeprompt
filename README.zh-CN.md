@@ -9,8 +9,8 @@
 [![license](https://img.shields.io/badge/license-MIT-97ca00)](LICENSE)
 [![python](https://img.shields.io/badge/python-3.9%2B-3776ab)](#安装)
 [![dependencies](https://img.shields.io/badge/dependencies-zero-555555)](pyproject.toml)
-[![tests](https://img.shields.io/badge/tests-2815-2ea043)](tests)
-[![new models](https://img.shields.io/badge/GPT--6.2%20%C2%B7%20Gemini%204%20%C2%B7%20DeepSeek%20V4-supported-d97757)](#支持的模型)
+[![tests](https://img.shields.io/badge/tests-2848-2ea043)](tests)
+[![new models](https://img.shields.io/badge/GPT--6.3%20%C2%B7%20Gemini%204%20%C2%B7%20DeepSeek%20V4-supported-d97757)](#支持的模型)
 
 Claude Code · Codex · Gemini CLI · Antigravity · DeepSeek Harness · Grok · Kimi · Qwen
 
@@ -36,6 +36,14 @@ Claude Code · Codex · Gemini CLI · Antigravity · DeepSeek Harness · Grok ·
 ## 支持的模型
 
 ![nativeprompt 支持的模型](docs/models.zh.png)
+
+**0.13.0 新增（2026 年 12 月 14 日）：**
+
+- **GPT-6.3 Astra。** 来自 OpenAI 新模型指南的 6 条规则：重新检查关于格式、代码风格和设计的笼统指令，
+  说明如何验证结果以及遇到阻塞时怎么办，约定工作中的进度更新，说明文本的读者，描述动画中的运动。
+  此前工具会把该模型识别为 GPT-6 Astra，并给出另一份指南的建议。
+- **Windows。** 钩子、Codex 技能和 `update` 使用 UTF-8 读写，不再因非 ASCII 文本而出错（PR #4）。
+- **通过 pipx 安装时的技能。** 技能中的备用命令在这种情况下也能使用（#7）。
 
 **0.12.0 新增（2026 年 12 月 5 日）：**
 
@@ -141,7 +149,7 @@ flowchart TD
     H --> W["update --write 记录快照"]
 ```
 
-工具监控 68 个文档页面。页面一旦变化，CI 检查就会失败并显示具体改动。规则由人工更新，
+工具监控 69 个文档页面。页面一旦变化，CI 检查就会失败并显示具体改动。规则由人工更新，
 不会自动合并，以免把错误带进规则表。
 
 ## 工具不做什么

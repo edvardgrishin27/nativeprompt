@@ -20,12 +20,12 @@ Keying is by **family + generation**, so an id the cheatsheet has never seen (`c
 
 ### Rules come from vendor documentation
 
-Every rule in `nativeprompt/rules/*.json` carries a `source` URL pointing at an official vendor page (Anthropic, OpenAI, Google, Moonshot; for the run environments, Google Antigravity and DeepSeek Harness). There are **87 rules** today across seven families, plus 4 environment rules:
+Every rule in `nativeprompt/rules/*.json` carries a `source` URL pointing at an official vendor page (Anthropic, OpenAI, Google, Moonshot; for the run environments, Google Antigravity and DeepSeek Harness). There are **93 rules** today across seven families, plus 4 environment rules:
 
 | Family | Rules | Scope split | Harness recommendations |
 |---|---|---|---|
 | Claude Code (`claude.json`) | 58 | 12 family-wide + 46 pinned to a generation (`fable-5-2`, `sonnet-5-5`, `haiku-5-5`, `opus-5-5`, `opus-5`, `fable-5-1`, `fable-5`, `opus-4.8`, `sonnet-5`) | 6 |
-| Codex (`openai.json`) | 18 | 8 family-wide + 4 for the `gpt-6-astra` line (inherited by Sol, Luna, GPT-6.1 Sol and Terra) + 6 for the `gpt-6.2-astra` line (inherited by GPT-6.2 Sol) | 6 |
+| Codex (`openai.json`) | 24 | 8 family-wide + 4 for the `gpt-6-astra` line (inherited by Sol, Luna, GPT-6.1 Sol and Terra) + 6 for the `gpt-6.2-astra` line (inherited by GPT-6.2 Sol) + 6 for `gpt-6.3-astra` (nothing inherited: the 6.3 guide is separate) | 6 |
 | Gemini CLI | 6 | 5 family-wide (4 from Google's Gemini 3 prompting principles) + 1 for the Gemini 4 line | 7–8 |
 | DeepSeek | 0 | the vendor publishes no prompting rules; advice comes from the DeepSeek Harness environment | 6 |
 | Kimi Code | 3 | family-wide; 2 from Moonshot's prompt best practices | 7–8 |
@@ -68,7 +68,7 @@ Every piece of advice links the vendor's documentation, like the rules do — bl
 
 ### Self-update actually fetches
 
-`nativeprompt update` downloads the 68 canonical `.md` / `llms.txt` vendor pages listed in `rules/_sources.json`, hashes them with SHA‑256, and diffs against `rules/_snapshot.json`. It exits non‑zero when something changed or is new, so CI can fail on it; `.github/workflows/update-rules.yml` runs it weekly.
+`nativeprompt update` downloads the 69 canonical `.md` / `llms.txt` vendor pages listed in `rules/_sources.json`, hashes them with SHA‑256, and diffs against `rules/_snapshot.json`. It exits non‑zero when something changed or is new, so CI can fail on it; `.github/workflows/update-rules.yml` runs it weekly.
 
 A real run on 2026‑07‑30: **14 fetched — 9 unchanged, 1 changed, 4 new, 0 unreachable → action needed.** That is the mechanism working, not a passing grade: it means a maintainer owes the cheatsheet a review pass.
 
@@ -317,10 +317,10 @@ Separately, on why the project's own tests missed all of this. There were 67 and
 ## How to verify
 
 ```bash
-# 1. Test suite — 2815 tests, no dependencies beyond pytest
+# 1. Test suite — 2848 tests, no dependencies beyond pytest
 cd nativeprompt && python3 -m pytest -q
-# 2815 passed
-#   688 invariant · 528 hook budget · 480 reproducibility card · 361 self-check · 138 new-models · 22 audit · 97 rule integrity · 73 regressions · 71 effort level · 69 prompt-as-data · 32 detection · 32 gpt-6.2-gemini-4-deepseek · 28 environments · 30 opus-5.5-rules · 28 gpt-6-rules · 23 refusal · 23 capabilities · 23 fable-rules · 23 astra · 10 coverage · 10 install · 9 analysis · 8 rewrite · 6 harness · 3 update
+# 2848 passed
+#   688 invariant · 528 hook budget · 480 reproducibility card · 361 self-check · 138 new-models · 22 audit · 97 rule integrity · 73 regressions · 71 effort level · 69 prompt-as-data · 32 detection · 32 gpt-6.2-gemini-4-deepseek · 28 environments · 30 opus-5.5-rules · 28 gpt-6-rules · 23 refusal · 23 capabilities · 23 fable-rules · 23 astra · 10 coverage · 10 install · 9 analysis · 8 rewrite · 6 harness · 3 update · 33 gpt-6.3-astra
 
 # 2. Every rule with its official source — spot-check the links
 python3 -m nativeprompt rules claude
