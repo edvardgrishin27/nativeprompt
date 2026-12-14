@@ -637,6 +637,47 @@ def _c_frontend_task(p, low, t):
     return task_shape(p) != "trivial"
 
 
+
+# ── GPT-6.3 Astra ─────────────────────────────────────────────────────
+
+#: Общие указания про оформление, стиль кода и дизайн интерфейса. Гайд
+#: GPT-6.3 Astra советует начать с рабочего промпта и убирать такие строки по
+#: одной, сравнивая результат. Конкретный формат («ответ в JSON по схеме»)
+#: сюда не попадает: вендор просит сохранять форматы, на которые опирается
+#: приложение. Ловим общие слова: «чистый код», «современный дизайн», запрет
+#: на списки. Сокращения вроде DRY и SOLID не берем: «dry run» и «solid»
+#: в обычном тексте дали бы ложные срабатывания.
+_BROAD_STYLE = re.compile(
+    r"(?i)(?:" + _ANTIFORMAT.pattern + r")|(?:"
+    r"\b(?:best\s+practices|clean\s+code|idiomatic\s+code)\b|"
+    r"\bлучш\w+\s+практик\w*|\bчист\w*\s+код\w*|\bидиоматичн\w*|"
+    r"\b(?:modern|sleek|beautiful|clean|minimalist|stylish|polished)\s+"
+    r"(?:design|ui|look|interface|layout|styling)\b|"
+    r"\b(?:современн\w*|красив\w*|стильн\w*|минималистичн\w*)\s+"
+    r"(?:дизайн\w*|интерфейс\w*|вид\w*|оформлени\w*)|"
+    r"\buse\s+markdown\b|\bformat\s+(?:the\s+|your\s+)?(?:answer|response|output)\b|"
+    r"\b(?:используй|применяй)\s+(?:markdown|маркдаун|заголовк\w*|списк\w*|жирн\w*)|"
+    r"\bоформляй\s+(?:ответ|текст)\w*)"
+)
+
+
+def _c_broad_style(p, low, t):
+    """Общие указания про оформление, стиль кода или дизайн (GPT-6.3 Astra)."""
+    return bool(_BROAD_STYLE.search(p))
+
+
+#: Анимация, которую пишет код. Гайд GPT-6.3 Astra просит описать движение и
+#: назвать WebGL или Blender примерами, а не требованием.
+_ANIMATION = re.compile(
+    r"(?i)(?:\b(?:анимац\w*|анимир\w*|моушн\w*)|"
+    r"\b(?:animat\w*|webgl|three\.js|threejs|blender|motion\s+graphics)\b)"
+)
+
+
+def _c_animation_task(p, low, t):
+    """Просьба сделать анимацию кодом. Пустяки («ускорь анимацию кнопки») мимо."""
+    return bool(_ANIMATION.search(p)) and task_shape(p) != "trivial"
+
 # ── Fable 5.2, Sonnet 5.5, Haiku 5.5 ─────────────────────────────────
 # Страницы промптинга этих моделей говорят о строках, которые писали под
 # прошлые модели и которые теперь мешают: «отвечай без раздумий», постоянное
@@ -1073,6 +1114,8 @@ _CHECKS = {
     "long_task": _c_long_task,
     "code_task": _c_code_task,
     "frontend_task": _c_frontend_task,
+    "broad_style": _c_broad_style,
+    "animation_task": _c_animation_task,
 }
 
 
@@ -1092,6 +1135,7 @@ _УЛИКИ = {
     "forced_cot": _FORCED_COT, "show_thinking": _SHOW_THINKING,
     "antiformatting": _ANTIFORMAT, "ideas_request": _IDEAS_REQUEST,
     "report_request": _REPORT_WORD, "concise_request": _CONCISE,
+    "broad_style": _BROAD_STYLE, "animation_task": _ANIMATION,
 }
 _УЛИК_НА_ПРАВИЛО = 5
 

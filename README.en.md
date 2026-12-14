@@ -10,8 +10,8 @@ what to change. Each recommendation has a link to the vendor documentation.**
 [![license](https://img.shields.io/badge/license-MIT-97ca00)](LICENSE)
 [![python](https://img.shields.io/badge/python-3.9%2B-3776ab)](#install)
 [![dependencies](https://img.shields.io/badge/dependencies-zero-555555)](pyproject.toml)
-[![tests](https://img.shields.io/badge/tests-2815-2ea043)](tests)
-[![new models](https://img.shields.io/badge/GPT--6.2%20%C2%B7%20Gemini%204%20%C2%B7%20DeepSeek%20V4-supported-d97757)](#supported-models)
+[![tests](https://img.shields.io/badge/tests-2848-2ea043)](tests)
+[![new models](https://img.shields.io/badge/GPT--6.3%20%C2%B7%20Gemini%204%20%C2%B7%20DeepSeek%20V4-supported-d97757)](#supported-models)
 
 Claude Code · Codex · Gemini CLI · Antigravity · DeepSeek Harness · Grok · Kimi · Qwen
 
@@ -38,6 +38,17 @@ the rules of 7 model families. It compares them with the vendor documentation ea
 ## Supported models
 
 ![Models that nativeprompt supports](docs/models.en.png)
+
+**New in 0.13.0 (14 December 2026):**
+
+- **GPT-6.3 Astra.** 6 rules from the OpenAI guide for the new model. Check again broad
+  instructions about formatting, code style and design. Tell the model how to verify the result
+  and what to do when a step is blocked. Agree on progress updates. Name the reader of a text.
+  Describe the motion in an animation. Before, the tool identified this model as GPT-6 Astra and
+  gave advice from a different guide.
+- **Windows.** The hook, the Codex skill and `update` read and write UTF-8. They do not fail on
+  non-ASCII text (PR #4).
+- **Skill with pipx.** The fallback command in the skill works when you install with pipx (#7).
 
 **New in 0.12.0 (5 December 2026):**
 
@@ -153,7 +164,7 @@ flowchart TD
     H --> W["update --write records the snapshot"]
 ```
 
-The tool monitors 68 documentation pages. When a page changes, the CI check fails. It shows the
+The tool monitors 69 documentation pages. When a page changes, the CI check fails. It shows the
 changed text. A person then updates the rules. The tool does not merge rule changes
 automatically, because an automatic change can add an error.
 

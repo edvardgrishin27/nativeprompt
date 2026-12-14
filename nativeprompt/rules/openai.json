@@ -4,7 +4,7 @@
   "display": "Codex",
   "surface": "Codex CLI (агентный CLI). Правила — из Codex prompting + GPT-5 reasoning best-practices, НЕ из ChatGPT-чата.",
   "context_file": "AGENTS.md",
-  "rules_version": "2026-12-05",
+  "rules_version": "2026-12-14",
   "detect": {
     "id_prefixes": [
       "gpt-",
@@ -27,6 +27,20 @@
     ]
   },
   "generations": {
+    "gpt-6.3-astra": {
+      "match": [
+        "gpt-6.3-astra",
+        "gpt-6-3-astra",
+        "6.3-astra",
+        "6.3 astra",
+        "gpt-6.3",
+        "gpt-6-3",
+        "gpt6.3"
+      ],
+      "label": "GPT-6.3 Astra",
+      "doc": "https://developers.openai.com/api/docs/guides/latest-model/gpt-6.3-astra",
+      "note": "Флагманская модель OpenAI для кода, визуального дизайна и профессиональной работы, вышла 11 декабря 2026 в ChatGPT, Codex и API. Других моделей линейки 6.3 вендор не называет. Свой гайд промптинга: вендор советует начать с промпта, который уже работает, и по одному убирать общие указания про оформление, стиль кода и дизайн, сравнивая результат на тех же задачах. Правила GPT-6.2 сюда не переносятся: про них гайд 6.3 ничего не говорит. Отдельно, к промпту не относится: режимов Pro и Ultrafast у модели нет, поэтому reasoning.mode из запроса убирают, а service_tier \"ultrafast\" меняют на \"fast\" или не передают вовсе."
+    },
     "gpt-6.2-astra": {
       "match": [
         "gpt-6.2-astra",
@@ -150,13 +164,14 @@
   "config_notes": [
     "Постоянные правила проекта — в AGENTS.md (слитый из ~/.codex и каталогов от корня репо к текущему; глубже переопределяет), а не в каждом промпте.",
     "Codex CLI (~/.codex/config.toml): глубина рассуждения — model_reasoning_effort (low|medium|high|xhigh|max|ultra; набор зависит от модели и клиента, у /plan свой plan_mode_reasoning_effort), длина ответа — model_verbosity (low|medium|high). Задавайте их в конфиге, а не словами в промпте.",
-    "Responses API (те же модели GPT-6, но другой слой — НЕ путать с CLI-конфигом): reasoning.effort (none|low|medium|high|xhigh|max; «none» нет у GPT-6 Astra и GPT-6.1 Sol (у 6.1 Sol нет и «minimal»), есть у GPT-6.1 Terra, GPT-6 Sol и GPT-6 Luna), reasoning.mode: \"pro\" для сложных задач, text.verbosity (low|medium|high). При effort выше none у GPT-6 не передаются temperature, top_p и top_logprobs."
+    "Responses API (те же модели GPT-6, но другой слой — НЕ путать с CLI-конфигом): reasoning.effort (none|low|medium|high|xhigh|max; «none» нет у GPT-6 Astra и GPT-6.1 Sol (у 6.1 Sol нет и «minimal»), есть у GPT-6.1 Terra, GPT-6 Sol и GPT-6 Luna), reasoning.mode: \"pro\" для сложных задач (у GPT-6.3 Astra режимов Pro и Ultrafast нет), text.verbosity (low|medium|high). При effort выше none у GPT-6 не передаются temperature, top_p и top_logprobs."
   ],
   "config_notes_sources": [
     "https://learn.chatgpt.com/docs/agent-configuration/agents-md",
     "https://learn.chatgpt.com/docs/config-file/config-reference",
     "https://developers.openai.com/api/docs/guides/reasoning",
-    "https://learn.chatgpt.com/docs/models"
+    "https://learn.chatgpt.com/docs/models",
+    "https://developers.openai.com/api/docs/guides/latest-model/gpt-6.3-astra"
   ],
   "rules": [
     {
@@ -378,6 +393,88 @@
       "why": "Вендор советует просить модель подстраиваться под читателя: у внешней аудитории нет вашего контекста, и текст должен дать нужный фон. При правке чужого текста модель должна сохранять слова автора и менять только то, что просили.",
       "unless": "Если текст для вас самих, читатель и так известен модели.",
       "source": "https://developers.openai.com/api/docs/guides/latest-model/gpt-6.2-astra#writing-style"
+    },
+    {
+      "id": "gpt63-retest-broad-instructions",
+      "scope": "gpt-6.3-astra",
+      "check": "broad_style",
+      "action": "warn",
+      "priority": 2,
+      "title": "GPT-6.3: общие указания про оформление, стиль кода и дизайн проверьте заново",
+      "why": "Вендор советует при переходе на GPT-6.3 Astra начать с промпта, который уже работает, и по одному убирать общие указания про оформление, стиль кода и дизайн интерфейса. После каждого шага сравнить результат на тех же задачах с теми же настройками рассуждения, что в работе. Строка, написанная для прошлой модели, может мешать новой.",
+      "unless": "Если приложение опирается на этот формат (ответ разбирает парсер, в проекте принят стиль кода), оставьте строку: вендор прямо просит сохранять соглашения и форматы, на которые опирается приложение.",
+      "source": "https://developers.openai.com/api/docs/guides/latest-model/gpt-6.3-astra#prompting-best-practices"
+    },
+    {
+      "id": "gpt63-verify-and-finish",
+      "scope": "gpt-6.3-astra",
+      "check": "always",
+      "action": "add",
+      "priority": 1,
+      "when_shapes": [
+        "planning",
+        "goal",
+        "loop",
+        "workflow"
+      ],
+      "skip_if_present": "определи, как проверишь результат",
+      "supersedes": [
+        "codex-autonomy"
+      ],
+      "title": "GPT-6.3: скажите, как проверить результат и что делать при блокировке",
+      "why": "Для задач без присмотра вендор советует определить, как модель проверит результат, и разрешить другой подход, если первый заблокирован, в пределах задачи. Останавливаться стоит, только если дальше нельзя без настоящей внешней зависимости. Если блокировка касается лишь части задачи, модель доделывает остальное и объясняет, что не получилось. Заменить результат другим она должна только после вопроса пользователю.",
+      "unless": "Если вы хотите, чтобы модель остановилась на плане и подождала вашего решения, эта строка ей помешает: она начнет делать и проверять.",
+      "source": "https://developers.openai.com/api/docs/guides/latest-model/gpt-6.3-astra#task-completion"
+    },
+    {
+      "id": "gpt63-progress-updates",
+      "scope": "gpt-6.3-astra",
+      "check": "always",
+      "action": "add",
+      "priority": 3,
+      "when_shapes": [
+        "goal",
+        "loop",
+        "workflow"
+      ],
+      "skip_if_present": "раз в минуту",
+      "title": "GPT-6.3: долгая работа, договоритесь об обновлениях",
+      "why": "Вендор советует сказать модели, как часто и о чем сообщать по ходу работы. В его примере: в начале коротко описать план, затем примерно раз в 60 секунд давать короткое обновление, сразу сообщать о находках и пропускать обновление, если ничего не изменилось.",
+      "unless": "Если работу никто не смотрит по ходу (запуск из скрипта, CI), обновления читать некому, и строка не нужна.",
+      "source": "https://developers.openai.com/api/docs/guides/latest-model/gpt-6.3-astra#progress-updates"
+    },
+    {
+      "id": "gpt63-audience",
+      "scope": "gpt-6.3-astra",
+      "check": "writing_task",
+      "action": "add",
+      "priority": 2,
+      "title": "Текст для других людей: назовите читателя и цель",
+      "why": "Вендор советует назвать модели читателя и цель текста. Тогда она отделяет полезный фон от того, что читателю видеть не нужно, и не переносит в текст свои рассуждения и ход работы.",
+      "unless": "Если текст читаете только вы, назовите хотя бы цель: читатель модели и так известен.",
+      "source": "https://developers.openai.com/api/docs/guides/latest-model/gpt-6.3-astra#writing-for-others"
+    },
+    {
+      "id": "gpt63-independent-judgment",
+      "scope": "gpt-6.3-astra",
+      "check": "chatbot_prompt",
+      "action": "add",
+      "priority": 3,
+      "title": "Ассистент: пусть оценивает возражения по существу",
+      "why": "Вендор советует попросить модель оценивать замечания пользователя по существу: если ее рассуждение верно, отстаивать его, если она не уверена, проверить, а если ошиблась, назвать конкретную ошибку и исправить ее. Иначе модель может соглашаться с любым возражением.",
+      "unless": "Если бот только выдает справки и не спорит с пользователем о фактах или решениях, строка ни к чему.",
+      "source": "https://developers.openai.com/api/docs/guides/latest-model/gpt-6.3-astra#independent-judgment"
+    },
+    {
+      "id": "gpt63-animation",
+      "scope": "gpt-6.3-astra",
+      "check": "animation_task",
+      "action": "add",
+      "priority": 2,
+      "title": "Анимация в коде: опишите движение",
+      "why": "Для анимации, которую пишет код, вендор советует описать, как именно должно идти движение, и пояснить, что WebGL или Blender в промпте только примеры, а не требование. Если модель может посмотреть результат, пусть проверяет движение между кадрами.",
+      "unless": "Если движение уже задано готовой раскадровкой или кодом, который нужно только перенести, описывать его заново незачем.",
+      "source": "https://developers.openai.com/api/docs/guides/latest-model/gpt-6.3-astra#code-driven-animation"
     }
   ],
   "harness": {
@@ -470,6 +567,12 @@
     ],
     "levels_guide_source": "https://learn.chatgpt.com/docs/models#pick-a-reasoning-effort",
     "models": {
+      "gpt-6.3-astra": {
+        "levels": null,
+        "default": null,
+        "note": "Для быстрого первого прохода вендор советует попробовать Light (в конфиге low). Если нужно, чтобы Codex сам прошел несколько этапов задачи, у GPT-6.3 Astra есть Persistent mode: кнопка ∞ рядом с выбором уровня, токенов он может тратить заметно больше. Список уровней в Codex вендор не публикует.",
+        "note_source": "https://learn.chatgpt.com/docs/models"
+      },
       "gpt-6.2-astra": {
         "levels": null,
         "default": null,

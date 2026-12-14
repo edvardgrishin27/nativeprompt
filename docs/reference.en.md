@@ -36,6 +36,7 @@ them together means guessing.
 
 | Model | Rules | Added | Vendor guide |
 |---|:--:|---|---|
+| **GPT-6.3 Astra** | 6 for the model + family | 2026-12-14 | [latest-model/gpt-6.3-astra](https://developers.openai.com/api/docs/guides/latest-model/gpt-6.3-astra) |
 | **GPT-6.2 Astra / Sol** | 6 for the line + family | 2026-12-05 | [latest-model/gpt-6.2-astra](https://developers.openai.com/api/docs/guides/latest-model/gpt-6.2-astra) |
 | **Gemini 4 Neon / Carbon / Hydrogen / Argon** | 1 + family, plus thinking levels | 2026-12-05 | [whats-new-gemini-4-neon](https://aistudio.google.com/docs/whats-new-gemini-4-neon) |
 | **DeepSeek V4 Pro / V4.1 Flash** | DeepSeek Harness advice | 2026-12-05 | the vendor publishes no prompting rules |
@@ -379,7 +380,7 @@ detect  →  analyze  →  rewrite  →  harness  →  effort  →  explain     
 [без изменений]    claude  https://code.claude.com/docs/en/model-config.md
 [без изменений]    openai  https://learn.chatgpt.com/docs/models.md
 ...
-Итог: изменилось 6, новых 0, без изменений 26, недоступно 0 (из 68).
+Итог: изменилось 6, новых 0, без изменений 26, недоступно 0 (из 69).
 ```
 
 A weekly GitHub Actions job (`.github/workflows/update-rules.yml`) runs exactly that and fails when the official guidance moved. **The rules are never rewritten automatically** — a maintainer reads the changed doc, updates the JSON, and lands it in a PR, then records the new snapshot with `nativeprompt update --write`. That is a deliberate design choice: a cheat sheet you can audit is worth more than one that mutates silently.
@@ -403,7 +404,7 @@ Honest limits are tracked in [`CLAIMS.md`](../CLAIMS.md).
 Verify first:
 
 ```bash
-python3 -m pytest -q          # 2815 tests: detection, detectors, rewrite, harness, effort level, rules integrity, frozen snapshot, self-check, refusal, hook context budget, reproducibility card
+python3 -m pytest -q          # 2848 tests: detection, detectors, rewrite, harness, effort level, rules integrity, frozen snapshot, self-check, refusal, hook context budget, reproducibility card
 ```
 
 **Adding or changing a rule.** Rules live in `nativeprompt/rules/<family>.json`. A rule is only accepted with a **link to the vendor's own documentation** — no folklore, no blog posts, no "it worked for me". Shape:

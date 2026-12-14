@@ -38,7 +38,8 @@
         "https://developers.openai.com/api/docs/models/gpt-6.1-sol.md",
         "https://developers.openai.com/api/docs/models/gpt-6.1-terra.md",
         "https://developers.openai.com/api/docs/guides/latest-model/gpt-6.2-astra.md",
-        "https://learn.chatgpt.com/guides/prompting-gpt-6-2-astra.md"
+        "https://learn.chatgpt.com/guides/prompting-gpt-6-2-astra.md",
+        "https://developers.openai.com/api/docs/guides/latest-model/gpt-6.3-astra.md"
       ],
       "index": "https://developers.openai.com/llms.txt",
       "note": "latest-model.md — не источник правил, а сторож: в его шапке стоит имя текущей флагманской модели, и смена этого имени означает, что вышло новое поколение. Правила берём с закреплённого адреса модели (latest-model/gpt-6-astra.md), чтобы ссылки и якоря не переехали вместе со следующим релизом."

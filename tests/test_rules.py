@@ -80,6 +80,10 @@ FROZEN = {
         # GPT-6.2 Astra и Sol, добавлены осознанно 05.12.2026 по гайду вендора
         "gpt62-concise-revisit", "gpt62-act-within-scope", "gpt62-self-contained-answer",
         "gpt62-code-conventions", "gpt62-frontend-look", "gpt62-audience",
+        # GPT-6.3 Astra, добавлены осознанно 14.12.2026 по гайду вендора
+        "gpt63-retest-broad-instructions", "gpt63-verify-and-finish",
+        "gpt63-progress-updates", "gpt63-audience", "gpt63-independent-judgment",
+        "gpt63-animation",
     },
     "gemini": {"gemini-context-file", "gemini-no-persuasion", "gemini-question-last",
                "gemini-one-delimiter-style", "gemini-no-reasoning-in-response",
