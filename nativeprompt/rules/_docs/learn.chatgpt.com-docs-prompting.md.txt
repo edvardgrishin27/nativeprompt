@@ -317,8 +317,9 @@ A useful Codex prompt names the behavior you want, points to the relevant code o
 reproduction steps, preserves important constraints, and says how to verify the
 change.
 
-For GPT-6.2 guidance on reasoning effort, subagents, and visual work, see
-[Prompting GPT-6.2 in Codex](https://learn.chatgpt.com/guides/prompting-gpt-6-2-astra).
+Start with [GPT-6.2 Sol](https://learn.chatgpt.com/docs/models?surface=app#app-gpt-62-sol) for everyday coding.
+For a bug that spans several services, try [GPT-6.3 Astra](https://learn.chatgpt.com/docs/models?surface=app#app-gpt-63-astra)
+and ask it to trace the failure, fix it, and verify the result.
 
 <a id="goal-mode"></a>
 

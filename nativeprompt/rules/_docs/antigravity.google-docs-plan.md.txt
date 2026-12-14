@@ -110,6 +110,7 @@ Antigravity provides complementary planning commands and multi-agent orchestrato
 
 Explore related planning and automation documentation:
 
+*   [Build a live bouncing-ball odds game](/docs/learn/build-live-bouncing-ball-odds-game): Follow a step-by-step build guide that uses `/plan` to lock down server physics, live odds streaming, and rival bots before building, then verifies the app with `/browser`.
 *   [Implementation plan artifact](/docs/implementation-plan): Learn how to review, comment on, and approve plan artifacts.
 *   [Artifact review policies](/docs/artifact-review): Configure review behavior and auto-proceed settings.
 *   [Slash commands catalog](/docs/slash-commands): Explore the complete catalog of slash commands.
