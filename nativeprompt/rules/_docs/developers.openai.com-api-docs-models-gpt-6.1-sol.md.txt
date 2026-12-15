@@ -47,7 +47,7 @@ Pricing is based on the number of tokens used, or other metrics based on the mod
 - Fast mode prices are 2x Standard. Batch and Flex prices are 50% lower than Standard.
 - Ultrafast mode prices are 6x Standard.
 - Regional processing adds a 10% premium where available.
-- GPT-6.1 Sol uses a default context window of 500K tokens in Codex and ChatGPT Work. Usage drawn from your subscription has no long-context surcharge. See [Codex pricing](/codex/pricing).
+- GPT-6.1 Sol uses a default context window of 500K tokens for tasks in Codex and ChatGPT. Usage drawn from your subscription has no long-context surcharge. See [Codex pricing](/codex/pricing).
 
 ## Endpoints
 
