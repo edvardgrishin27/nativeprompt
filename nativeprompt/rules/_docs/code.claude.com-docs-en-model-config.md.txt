@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -32,8 +40,8 @@ Use a model alias to select model settings without remembering exact version num
 | **`default`** | With the `--model` flag or `/model` command, reverts to the [runtime default for your account](#default-model-setting) |
 | **`best`** | Uses the same model as `opus` |
 | **`fable`** | Uses the [Fable model for your provider](#fable-alias-resolution) for your hardest and longest-running tasks |
-| **`sonnet`** | Uses the latest Sonnet model for daily coding tasks |
-| **`opus`** | Uses the latest Opus model for complex reasoning tasks |
+| **`sonnet`** | Uses Sonnet, which suits lighter, well-scoped tasks |
+| **`opus`** | Uses Opus, the recommended starting point for most coding and other complex, multi-step work |
 | **`haiku`** | Uses the fast and efficient Haiku model for simple tasks |
 | **`sonnet[1m]`** | Uses Sonnet with a [1 million token context window](https://platform.claude.com/docs/en/build-with-claude/context-windows#context-window-sizes-by-model) for long sessions. No effect when `sonnet` already resolves to Sonnet 5.5 or Sonnet 5 with their native 1M window |
 | **`opus[1m]`** | Uses Opus with a [1 million token context window](https://platform.claude.com/docs/en/build-with-claude/context-windows#context-window-sizes-by-model) for long sessions. No effect when `opus` already resolves to Opus 4.7 or later with its native 1M window |
@@ -349,9 +357,14 @@ Every surface enforces the allowlist it receives. Which delivery mechanism reach
 
 On Team plans, claude.ai applies a non-empty `availableModels` list from your [server-managed settings](https://code.claude.com/docs/en/server-managed-settings.md) to Cowork. On an Enterprise plan, you can't use the list to limit members' Cowork sessions or their conversations in the [new unified Claude experience](https://support.claude.com/en/articles/17444462-set-up-and-manage-the-new-unified-claude-experience-for-your-enterprise-organization). claude.ai stopped applying it to them on November 30, 2026. Claude Code outside Cowork still follows the list.
 
-To keep a model out of Cowork and those conversations on an Enterprise plan, disable it in [**Organization settings > Models**](https://claude.ai/admin-settings/models), which sets [organization model restrictions](#organization-model-restrictions). The Models page has no switch for Haiku models or for a model that isn't generally available. You can't disable a model there for one product alone, so members lose it in Claude Code and chat as well as Cowork.
+To keep a model out of Cowork and those conversations on an Enterprise plan, disable it in [**Organization settings > Models**](https://claude.ai/admin-settings/models), which sets [organization model restrictions](#organization-model-restrictions). If you turn on **Auto model for unified Chat and Cowork** there, members who get it can still use disabled [models it covers](https://support.claude.com/en/articles/18415222) in Cowork and unified conversations.
 
-On a Team plan, members meet the list in Cowork's picker and in sessions that run remotely:
+The Models page has these limits:
+
+* It has no switch for Haiku models or for a model that isn't generally available.
+* You can't disable a model there for one product alone.
+
+On a Team plan, members meet the `availableModels` list in Cowork's picker and in sessions that run remotely:
 
 * **Model picker**: Cowork's picker normally hides or greys out the models outside the list, wherever the session runs
 * **Remote Cowork sessions**: the server also checks the model a user picks, and rejects one outside the list
@@ -462,12 +475,12 @@ A [model family alias](#restrict-model-selection) such as `opus` resolves to its
 
 Restrictions apply org-wide or per role:
 
-* Disabling a model at the organization level removes it for every member.
+* Disabling a model at the organization level removes it for every member, except in Cowork and unified conversations where the [Auto model setting](#when-the-allowlist-limits-cowork) covers it.
 * Role-level access grants different models to different custom roles, and a member who holds several roles can use any model that one of their roles grants.
 * Haiku models are always available and can't be disabled, so every member keeps at least one usable model.
 * An access change takes effect on new requests within about a minute; the `/model` picker reflects it the next time a session starts.
 
-Both restrictions apply together: a model is selectable only when it is permitted by `availableModels` and not restricted by the organization. Organization restrictions reach sessions on the Anthropic API and [LLM gateway](https://code.claude.com/docs/en/llm-gateway) deployments only; with a [gateway credential](https://code.claude.com/docs/en/llm-gateway#subscriptions-and-gateways) or on any other provider, use `availableModels` instead.
+Both restrictions apply together: a model is selectable only when it is permitted by `availableModels` and not restricted by the organization. Organization restrictions reach sessions on the Anthropic API and [LLM gateway](https://code.claude.com/docs/en/llm-gateway) deployments only. With a [gateway credential](https://code.claude.com/docs/en/llm-gateway#subscriptions-and-gateways), with [company sign-in](https://code.claude.com/docs/en/llm-gateway-rollout.md#set-up-sign-in-with-company-accounts), or on any other provider, use `availableModels` instead.
 
 ## Organization default model
 
@@ -687,9 +700,15 @@ If you set a level the active model does not support, Claude Code falls back to 
 Claude Code resolves the session's effort level in this order, taking the first that applies:
 
 1. The [`CLAUDE_CODE_EFFORT_LEVEL`](https://code.claude.com/docs/en/env-vars#variables) environment variable
+
 2. A level you pick in the session, such as with `/effort`, the `/model` picker, or [`applyFlagSettings()`](https://code.claude.com/docs/en/agent-sdk/typescript#applyflagsettings)
+
 3. Launching with `--effort`
+
 4. Your settings: the level you saved for the model or an [`effortLevel`](https://code.claude.com/docs/en/settings-reference#effortlevel) key, with the precedence between them and across settings files stated at [`modelSettings`](https://code.claude.com/docs/en/settings-reference#modelsettings)
+
+   If an [Owner](https://code.claude.com/docs/en/server-managed-settings.md#access-control) turns on the [**Always start with the default model and effort level**](https://claude.ai/admin-settings/models) setting, any default level they set overrides the level in user, project, and local settings. That level applies to the [organization default model](#organization-default-model) only.
+
 5. The model's default effort: Fable 5.2, Opus 5.5, Sonnet 5.5, and Haiku 5.5 default to `medium`, and Opus 4.7 defaults to `xhigh`. Other models in the [effort levels table](#adjust-effort-level) default to `high`. If your organization sets a default effort level for its [organization default model](#organization-default-model), that level is the default when you run that model.
 
 After an automatic model fallback, see [Effort level after a fallback](#effort-level-after-a-fallback) for the level that applies. For subagents and teammates, see [Effort level of subagents and teammates](#effort-level-of-subagents-and-teammates).
@@ -698,7 +717,7 @@ To set a default effort level for every model, add a top-level `effortLevel` key
 
 When you set `low`, `medium`, `high`, or `xhigh` in an interactive session on your machine, you choose how long it lasts by how you confirm it:
 
-* `Enter` in the `/effort` slider or the `/model` picker, or a level typed after `/effort`: save the level as your default and apply it in later sessions
+* `Enter` in the `/effort` slider or the `/model` picker, or a level typed after `/effort`: save the level as your default
 * `s` in the `/effort` slider or the `/model` picker: apply the level to this session only. Requires Claude Code v2.1.257 or later
 
 Claude Code saves the level per model, under the [`modelSettings`](https://code.claude.com/docs/en/settings-reference#modelsettings) key in your user settings, so each model keeps its own saved level.
@@ -926,6 +945,17 @@ The command and the flag accept a window size of 100K tokens or more, in any of 
 
 Whichever way you set the window, Claude Code caps it at the model's context window.
 
+#### Save an auto-compact window for cloud sessions
+
+To set the auto-compact window for your [cloud sessions](https://code.claude.com/docs/en/claude-code-on-the-web.md), run [`/autocompact`](#set-the-auto-compact-window) with a size during a terminal, VS Code, [Desktop app](https://code.claude.com/docs/en/desktop.md), or claude.ai/code session. If you're signed in with a claude.ai subscription, Claude Code saves the size to your account for the current model.
+
+Run the command outside a [project thread](https://code.claude.com/docs/en/claude-projects.md), in a session where the `CLAUDE_CODE_AUTO_COMPACT_WINDOW` environment variable is unset. In the terminal or VS Code, use Claude Code v2.1.340 or later with [feature-flag fetching](https://code.claude.com/docs/en/env-vars.md#features-that-need-feature-flag-fetching) on. To clear the current model's saved size, run `/autocompact auto`.
+
+Whether a cloud session uses the size saved to your account depends on the session type:
+
+* **Most cloud sessions you start, such as from claude.ai/code**: these sessions use the size saved to your account unless it's overridden, such as in the repository's `.claude/settings.json` or with the [cloud environment's](https://code.claude.com/docs/en/cloud-environments.md#set-environment-variables) `CLAUDE_CODE_AUTO_COMPACT_WINDOW` variable
+* **[Project threads](https://code.claude.com/docs/en/claude-projects.md), [cloud scheduled tasks](https://code.claude.com/docs/en/routines.md), and [self-hosted sessions](https://code.claude.com/docs/en/self-hosted-environments)**: these sessions don't use the size saved to your account
+
 #### Values and warnings for `CLAUDE_CODE_AUTO_COMPACT_WINDOW`
 
 A warning that quotes your `CLAUDE_CODE_AUTO_COMPACT_WINDOW` value means your session isn't using the value as you set it. To stop the warning, set a number such as `CLAUDE_CODE_AUTO_COMPACT_WINDOW=200000`. On Claude Code v2.1.304 or later, you can also write the number with `k` for thousands or `M` for millions, as in `200k` or `1M`.
@@ -971,7 +1001,7 @@ On `auto` at 400K, compaction runs at about 367K tokens.
 
   If a computer that runs the Desktop app has no managed settings yet, also set [`parentSettingsBehavior`](https://code.claude.com/docs/en/settings-reference#parentsettingsbehavior) to `"merge"` so [Desktop's own policy](https://code.claude.com/docs/en/managed-settings.md#let-an-embedding-host-add-policy) still applies. If Desktop users on Windows work in WSL, also [allow WSL sessions](https://code.claude.com/docs/en/admin-setup.md#wsl-sessions-in-claude-code-desktop), which Desktop turns off on managed devices.
 
-* **Use the full 1M in cloud sessions**: run `/autocompact 1M` for the current [cloud session](https://code.claude.com/docs/en/claude-code-on-the-web.md#manage-context). For later sessions on one repository, commit the same `modelSettings` entry to its `.claude/settings.json`. Or add `CLAUDE_CODE_AUTO_COMPACT_WINDOW=1000000` to your cloud environment's [variables](https://code.claude.com/docs/en/cloud-environments.md#set-environment-variables), which applies to every model. A [project's threads](https://code.claude.com/docs/en/claude-projects.md#choose-models-and-let-claude-manage-context) keep their own window.
+* **Use the full 1M in cloud sessions**: run `/autocompact 1M` in a [cloud session](https://code.claude.com/docs/en/claude-code-on-the-web.md#manage-context). See [when the command also saves the size for later cloud sessions](#save-a-window-for-cloud-sessions). For later sessions on one repository, commit the same `modelSettings` entry to its `.claude/settings.json`. You can also add `CLAUDE_CODE_AUTO_COMPACT_WINDOW=1000000` to your cloud environment's [variables](https://code.claude.com/docs/en/cloud-environments.md#set-environment-variables), which applies to every model. A [project's threads](https://code.claude.com/docs/en/claude-projects.md#choose-models-and-let-claude-manage-context) keep their own window.
 
 * **Set a size for every model or in scripts**: see [Set the auto-compact window](#set-the-auto-compact-window).
 
@@ -989,7 +1019,9 @@ If you see a prompt titled **Autocompact now defaults to 400k tokens**, choose w
 | **Apply** for the current model only | That model moves to `auto`. The others keep their saved size, or get 1M saved if they were on `auto`. |
 | **Keep** | Your saved sizes stay, and models in your `/model` picker that were on `auto` get 1M saved. When you switch to a model version released later, you have no saved size for it. |
 
-If you close the prompt, no setting changes, so models on `auto` compact near 400K. In a cloud session, your answer lasts for that session. To change your answer later, run `/autocompact 1M` or `/autocompact auto` for the model you're using.
+If you close the prompt, no setting changes, so models on `auto` compact near 400K. To change your answer later, run `/autocompact 1M` or `/autocompact auto` for the model you're using.
+
+If you're signed in with a claude.ai subscription, your **Apply** or **Keep** answer can carry over to your cloud sessions. If a new cloud session doesn't follow your answer, [save or clear the auto-compact window for cloud sessions](#save-a-window-for-cloud-sessions).
 
 #### Sessions that run past 400K by default
 

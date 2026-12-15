@@ -89,7 +89,7 @@ keys in user-level config instead. Config [profile files](https://learn.chatgpt.
 
 For sandbox and approval keys (`approval_policy`, `sandbox_mode`, and `sandbox_workspace_write.*`), pair this reference with [Sandbox and approvals](https://learn.chatgpt.com/docs/agent-approvals-security#sandbox-and-approvals), [Protected paths in writable roots](https://learn.chatgpt.com/docs/agent-approvals-security#protected-paths-in-writable-roots), and [Network access](https://learn.chatgpt.com/docs/agent-approvals-security#network-access). For beta permission profiles, see [Permissions](https://learn.chatgpt.com/docs/permissions).
 
-Codex and ChatGPT Work no longer support `approval_policy = "untrusted"`.
+Codex and ChatGPT no longer support `approval_policy = "untrusted"`.
 Remove the setting or choose a supported policy. Project entries with
 `trust_level = "untrusted"` in user-level `~/.codex/config.toml` remain supported. See
 [Migrate from the retired `untrusted` approval policy](https://learn.chatgpt.com/docs/agent-approvals-security#migrate-from-the-retired-untrusted-approval-policy)
@@ -103,7 +103,7 @@ Set `model` to one available to your signed-in account or workspace. See
     {
       key: "model",
       type: "string",
-      description: "Model to use (e.g., `gpt-6.1-sol`).",
+      description: "Model to use (for example, `gpt-6.2-sol`).",
     },
     {
       key: "review_model",
@@ -1677,6 +1677,12 @@ Set `model` to one available to your signed-in account or workspace. See
         "Summarize tool calls and fold completed activity beneath each prompt in the full-screen transcript. Answers stay visible. Defaults to `false`.",
     },
     {
+      key: "tui.max_conversation_width",
+      type: "integer (20–65535)",
+      description:
+        "Maximum width of the conversation and prompt box in terminal columns. If unset, Codex will use the full terminal width. With raw scrollback enabled, inline output still wraps at the terminal width.",
+    },
+    {
       key: "tui.resume_cwd",
       type: "current | session",
       description:
@@ -2455,6 +2461,12 @@ from either one wins.
         "Set to `false` to disable Appshots for managed users. If omitted, Appshots remain unconstrained by requirements and follow normal product availability.",
     },
     {
+      key: "allow_local",
+      type: "boolean",
+      description:
+        "Set to `false` to prevent Codex from starting sessions on the device that loads these requirements. This also applies when the session would run commands remotely. If omitted, this requirement doesn't restrict local sessions.",
+    },
+    {
       key: "allow_remote_control",
       type: "boolean",
       description:
@@ -2518,7 +2530,7 @@ from either one wins.
       key: "features.in_app_chat",
       type: "boolean",
       description:
-        "Set to `false` to hide ChatGPT and ChatGPT Work conversation screens and related cloud automation UI in the ChatGPT desktop app. This setting does not block ChatGPT Voice or stop existing cloud tasks. Setting it to `true` does not bypass account, workspace-permission, or rollout checks.",
+        "Set to `false` to hide ChatGPT conversation screens (including the separate Work screen where available) and related cloud automation UI in the ChatGPT desktop app. This setting does not block ChatGPT Voice or stop existing cloud tasks. Setting it to `true` does not bypass account, workspace-permission, or rollout checks.",
     },
     {
       key: "features.in_app_dictation",
@@ -2531,6 +2543,18 @@ from either one wins.
       type: "boolean",
       description:
         "Set to `false` to disable real-time Codex voice in the desktop app. Use `features.in_app_dictation` to manage dictation separately.",
+    },
+    {
+      key: "features.pets",
+      type: "boolean",
+      description:
+        "Set to `false` to disable pets in the desktop app, including pet creation.",
+    },
+    {
+      key: "features.pets_creation",
+      type: "boolean",
+      description:
+        "Set to `false` to disable custom pet creation in the desktop app. If you allow pets, users can still choose existing pets or install shared pets.",
     },
     {
       key: "features.in_app_local_automation",
