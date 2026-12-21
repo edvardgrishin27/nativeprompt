@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -318,6 +326,10 @@ In [auto mode](https://code.claude.com/docs/en/permission-modes.md#eliminate-pro
 
 If you pass a `schema` on an `agent()` call, that subagent returns JSON matching the shape instead of prose. Claude Code checks the schema before starting the subagent: when it can prove the schema contradicts itself, the call fails with an error naming the contradiction, and the subagent never starts. One contradiction it can prove is a `required` key that `additionalProperties: false` rules out.
 
+> [!NOTE]
+>
+> For a subagent to start in auto mode from February 16, 2027, keep its schema within 4,096 characters, excluding descriptions. Over that, the call resolves to `null`.
+
 If the subagent's output still fails validation after five attempts, the call fails with an error that includes the last validation failure. To change the attempt count, set [`MAX_STRUCTURED_OUTPUT_RETRIES`](https://code.claude.com/docs/en/env-vars).
 
 ### Edit a saved script
@@ -333,7 +345,7 @@ Claude Code applies these rules to each part of the file when it loads and runs 
 * **`phases`**: if you list them in `meta`, give each entry exactly the title you pass to `phase()`. A `phase()` title with no entry gets a progress group of its own.
 * **Timestamps and randomness**: Claude Code makes `Date.now()`, `Math.random()`, and a no-argument `new Date()` throw inside the script, so that a [relaunched run](#resume-after-a-pause) repeats the same `agent()` calls. Pass a timestamp in through `args` instead.
 
-You can also edit [the script of a single run](#how-a-workflow-runs) rather than the saved copy. [Resume after a pause](#resume-after-a-pause) covers which agents run again when you relaunch an edited script. For the Workflow tool's inputs, see its entry in the [Agent SDK reference](https://code.claude.com/docs/en/agent-sdk/typescript.md#workflow).
+You can also edit [the script of a single run](#how-a-workflow-runs). [Resume a run](#resume-after-a-pause) covers which agents run again when you relaunch an edited script. For the Workflow tool's inputs, see its entry in the [Agent SDK reference](https://code.claude.com/docs/en/agent-sdk/typescript.md#workflow).
 
 ## How a workflow runs
 
@@ -373,9 +385,9 @@ Once a run starts, you manage it from the `/workflows` view, or by expanding its
 
 When you stop a run, it stays in the task panel while any of its agents' processes are still running. If you stop it again, Claude Code re-signals those processes.
 
-### Resume after a pause
+### Resume a run
 
-Resume a paused run from `/workflows` by selecting it and pressing `p`. For a run you stopped, ask Claude to relaunch the workflow with the same script. If agents from the stopped run haven't exited yet, Claude Code refuses the relaunch until they have, so a second copy of those agents can't run alongside them.
+To resume a paused, stopped, or failed run, open it in [`/workflows`](#watch-the-run) and press `p`. If the progress view's footer doesn't list `p`, ask Claude to relaunch the workflow with the same script. Claude Code refuses to resume a run until its agents have exited. Agents that finished usually [return their saved results](#which-agents-run-again).
 
 #### Which agents run again
 
@@ -385,10 +397,7 @@ Claude Code replays the run in the order agents start, and each agent either ret
 
   Before v2.1.305, completed agents could also run again when you relaunched an unedited script whose `pipeline()` items or `parallel()` tasks ran more than one agent each. To stop those reruns for new runs, update Claude Code.
 * **Still running when you stopped**: starts over. Stopping the whole run doesn't count any agent as failed.
-* **[Failed at a usage limit](#when-a-run-hits-your-usage-limit) on v2.1.318 or later**: runs again, and agents that completed return their saved results. If your script called another agent after the failure and that agent returned a result, every agent the script starts after the failed one also runs again.
-* **Failed**: runs again, and so does every agent the script starts after it, even ones that completed. Stopping one agent alone, by selecting it in [`/workflows`](#watch-the-run) and pressing `x`, counts as failing.
-
-That last case means a **Failed** agent in the middle of a fan-out reruns work that already finished. If a script starts A, B, C, and D in that order and B is **Failed**, relaunching returns A from cache and runs B, C, and D again.
+* **Failed**, including [at a usage limit](#when-a-run-hits-your-usage-limit): runs again, and completed agents that started after it failed can run again too. Stopping one agent alone, by selecting it in [`/workflows`](#watch-the-run) and pressing `x`, counts as failing.
 
 If you edit a script that started A, B, C, and D so that it starts A, C, B, and D, the second agent to start is now C, where the previous run started B. Relaunching returns A from cache and runs C, B, and D again.
 
@@ -414,7 +423,7 @@ The run pauses only when all of these hold; when one doesn't, the affected agent
 
 * The session is signed in with a claude.ai subscription without [usage-based billing](https://code.claude.com/docs/en/interactive-mode.md#start-a-wait-yourself), and is one of these session types:
   * An interactive terminal session. A run doesn't pause in [non-interactive mode](https://code.claude.com/docs/en/headless.md) with `claude -p` or the [Agent SDK](https://code.claude.com/docs/en/agent-sdk/overview.md), in a [background session](https://code.claude.com/docs/en/agent-view.md), or in a [Remote Control](https://code.claude.com/docs/en/remote-control.md) or [agent team](https://code.claude.com/docs/en/agent-teams.md) teammate session.
-  * A local session you started in the Code tab. A run doesn't pause in an SSH, WSL, [Dispatch](https://code.claude.com/docs/en/desktop.md#sessions-from-dispatch), or [scheduled task](https://code.claude.com/docs/en/desktop-scheduled-tasks.md) session, in one started from Remote Control or through a [corporate launcher](https://code.claude.com/docs/en/corporate-launcher.md), or while [`CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC`](https://code.claude.com/docs/en/env-vars#variables) is set.
+  * A local session you started in the Code tab. A run doesn't pause in an SSH, WSL, or [scheduled task](https://code.claude.com/docs/en/desktop-scheduled-tasks.md) session, in one started from Remote Control or through a [corporate launcher](https://code.claude.com/docs/en/corporate-launcher.md), or while [`CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC`](https://code.claude.com/docs/en/env-vars#variables) is set.
 * [`autoContinueAtUsageLimit`](https://code.claude.com/docs/en/settings-reference#autocontinueatusagelimit) is on, the same setting that lets the session itself [wait for a usage limit to reset](https://code.claude.com/docs/en/interactive-mode.md#wait-for-a-usage-limit-to-reset). If you turn it off during a wait, the wait ends and the waiting agents fail.
 * In the Code tab, the **Auto-continue when limits reset** checkbox on a [session-limit card](https://code.claude.com/docs/en/errors.md#youve-hit-your-session-limit) is checked, as it is by default. If you uncheck it, runs in your Code tab sessions stop pausing, unless managed settings set `autoContinueAtUsageLimit` to `true`.
 * The limit resets within 24 hours. A weekly limit can reset further out.
@@ -426,7 +435,7 @@ To finish a run whose agents failed at the limit, ask Claude to [relaunch the wo
 
 An agent whose output stops arriving for long enough starts over from the same prompt. In [`/workflows`](#watch-the-run), its name gains a `(retry 1)` suffix and its detail shows `attempt 2 (stalled)`. The restart is automatic, so you don't need to do anything.
 
-The new attempt starts without the stalled attempt's transcript. Files the stalled attempt already changed stay changed, and the tokens it spent stay in the run's total. The stall window is how long Claude Code waits for output from an agent before it ends the attempt. Time the agent spends waiting on its own tool calls or on a [usage-limit reset](#when-a-run-hits-your-usage-limit) doesn't count toward the stall window.
+Files the stalled attempt already changed stay changed. The stall window is how long Claude Code waits for output from an agent before it ends the attempt. Time the agent spends waiting on its own tool calls or on a [usage-limit reset](#when-a-run-hits-your-usage-limit) doesn't count toward the stall window.
 
 An agent restarts at most five times, counting any restart you ask for with `r`. If the sixth attempt stalls as well, the `agent()` call fails, and the start of the error says why:
 
@@ -444,13 +453,13 @@ Whether the run continues after the failure depends on how your script called th
 * **Inside [`parallel()` or `pipeline()`](#what-the-saved-script-looks-like)**: the run carries on with `null` in place of the agent's result
 * **Awaited directly**: the run ends with the error
 
-To try again, ask Claude to relaunch the workflow. [Resume after a pause](#resume-after-a-pause) covers what runs again.
+To try again, ask Claude to relaunch the workflow. [Resume a run](#resume-after-a-pause) covers what runs again.
 
 ### Cost
 
 A workflow spawns many agents, so a single run can use meaningfully more tokens than working through the same task in conversation. Runs count toward your plan's usage and rate limits.
 
-To gauge the spend before committing to a large task, run the workflow on a small slice first: one directory instead of the whole repo, or a narrow question instead of a broad one. The `/workflows` view shows each agent's token usage as the run progresses, and you can stop the run there at any time, usually without losing completed work. [Resume after a pause](#resume-after-a-pause) covers what a stopped run keeps. The runtime's [agent caps](#behavior-and-limits) limit how many agents a single run can spawn, which bounds the cost of a runaway script. To keep runs to fewer agents, choose the `small` [size guideline](#set-a-size-guideline).
+To gauge the spend before committing to a large task, run the workflow on a small slice first, such as one directory or a narrow question. You can stop the run in the `/workflows` view at any time and usually [keep completed work](#resume-after-a-pause). To keep runs to fewer agents, choose the `small` [size guideline](#set-a-size-guideline).
 
 Claude Code also flags a run that grows unusually large. When a workflow schedules more than 25 agents, or its projected token total passes 1.5 million, its progress line in the task panel below the input box shows a `Large workflow` warning. The warning points you to [`/workflows`](#watch-the-run), where you can stop the run.
 
@@ -498,6 +507,8 @@ You can turn workflows off for yourself in `/config`, in your settings, or with 
 * Set `CLAUDE_CODE_DISABLE_WORKFLOWS=1`. Read at startup, so it applies wherever you set it.
 
 To turn workflows off for your whole organization, set `"disableWorkflows": true` in [managed settings](https://code.claude.com/docs/en/server-managed-settings.md), or use the toggle on the [Claude Code admin settings](https://claude.ai/admin-settings/claude-code) page.
+
+If you use only the admin settings toggle or [server-managed settings](https://code.claude.com/docs/en/server-managed-settings.md), workflows can still run when `ANTHROPIC_BASE_URL` points at an LLM gateway. For the settings to deploy, see [Keep dynamic workflows off in gateway sessions](https://code.claude.com/docs/en/llm-gateway#keep-dynamic-workflows-off-in-gateway-sessions).
 
 When workflows are disabled:
 
