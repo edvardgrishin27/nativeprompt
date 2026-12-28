@@ -1,12 +1,12 @@
 # Swarm (/swarm)
 
-Available on: Antigravity App, Antigravity CLI
+Available on: Antigravity App, Antigravity CLI, Web
 
 The `/swarm` command runs a team of named agents that split your task, work on the pieces at the same time, and coordinate on one shared message board. Use it when a task divides cleanly across separate files, packages, or questions, or when you want a second agent to review and test the changes before you see them.
 
 Note
 
-**Plan availability**: The `/swarm` command is available on **all plans** across the Google Antigravity App and the Antigravity CLI (on business and enterprise accounts, when allowed by organization admin settings), and in [Remote Agents](/docs/remote-agents#automations-and-swarm).
+**Plan availability**: The `/swarm` command is available on **all plans** across the Google Antigravity App and the Antigravity CLI (on business and enterprise accounts, when allowed by organization admin settings), and in [Remote Agents](/docs/remote-agents#automations-and-swarm). In **[Antigravity Mobile](/docs/mobile/workflows/)** (Android, iOS, and iPadOS), you can follow Swarm sessions on Cloud or paired Remote Control computers and open the **Swarm** sheet from coordinator messages to inspect board posts and jump into workers.
 
 **Preview**: Swarm is in preview. Every worker is its own agent, so a swarm uses quota much faster than a single conversation.
 
@@ -50,6 +50,10 @@ Each member of a swarm is in one of these states:
 | **Killed** | Removed from the swarm. A killed worker can’t be revived; the coordinator adds a new worker instead. |
 
 If a member runs out of quota, it pauses instead of retrying: you see the quota error once, and the member stays paused until there’s a new post on the board, its model is switched, or you message it. It doesn’t restart on its own when your quota refreshes.
+
+Managing quota during swarm runs
+
+Because each worker runs its own agent loop, keep worker counts proportional to genuinely independent files or tracks, and ask the coordinator to assign a faster, lighter model (such as **Gemini Helium** or **Gemini Hydrogen**) to routine search or implementation workers while reserving heavier models for the coordinator or `@verifier`. Check remaining quota and reset timers in **Settings** > **Usage** (App) or [`/usage`](/docs/cli/commands/usage) (CLI) before launching a large swarm; if a member pauses on a quota limit, ask the coordinator to switch it to another available model or message the coordinator after your quota refreshes (see [Plans and AI credits](/docs/plans#manage-quota-during-multi-agent-and-autonomous-runs)).
 
 * * *
 

@@ -46,12 +46,26 @@ To change a provider’s model order, edit it in **Settings → Models** and dra
 
 If a saved default names a provider that was deleted, the composer displays **Select model** and blocks input until another model is selected.
 
+### Auxiliary models
+
+Choose the shared default and effort under **Settings → Models → Auxiliary models**. In your profile’s `cordis.patch.yml`, set `config.model` and `config.reasoningEffort` on the `auxiliary-model` row. The default `automatic` checks DeepSeek Flash through your account, then your API key. Set `config.candidates` to change the ordered list of provider and model pairs. If none are listed by their providers, tasks use the primary model. DeepSeek can use a cached or bundled list if its remote catalog is unavailable. An adapter or request error stops the task.
+
+To override the model or reasoning effort for one task, open **Plugins** and select the enabled plugin’s **Settings** tab. Each task can use the auxiliary model, the primary model or a specific model. For titles based on the first message, open **Plugins → Session titles**. When **Conversation-following titles** is on, you can edit the same preference in that plugin’s settings.
+
+In YAML, set `config.model` on its `auxiliary-model-<task>` row. Choose `primary` to follow the model selected for the current conversation, `auxiliary` to follow the shared model or a provider and model pair for a fixed choice. Set `config.reasoningEffort` to override the effort. Both title strategies use `auxiliary-model-session-title`. See the [example patch](../../../packages/llm/auxiliary-model/README.md#use-this-package).
+
+An explicit task effort takes priority. If the selected model cannot use it, the request fails before dispatch. Without an override, session titles and translation use the lowest supported effort. Timeline and Auto review inherit the shared effort only when using the auxiliary model. An unsupported inherited level falls back to the adapter default with a warning.
+
+Session titles, Timeline reports and translation with **Selected model** use the auxiliary model by default. This can send content, including conversation history for Timeline, to another provider and incur charges there. Auto review uses the primary model by default. Changing its model changes which model decides whether tools may run with Full access.
+
+**Session log uploads.** A title request can go to DeepSeek even when you chat with a local or third-party model. If **Settings → General → Data management → Upload session log when using the official model API** is on (the default), eligible DeepSeek requests with a live session ID can include pending session events and environment details in addition to the task input. This applies to titles, Timeline reports and Auto review. Model translation sends no session ID. Turning off the switch stops the extra log upload. Each task still sends its own input to its selected provider.
+
 ## Advanced configuration
 
 The generated [plugin configuration catalog](../../config-catalog.md) lists every supported field and default for every plugin; [`dsh-llm-pi-ai`](../../config-catalog.md#deepseek-aidsh-llm-pi-ai) is the provider section this page configures. The [`dsh-llm-pi-ai`](../../../packages/llm/llm-pi-ai/README.md) and [`dsh-llm-deepseek`](../../../packages/llm/llm-deepseek/README.md) references own direct `cordis.patch.yml` configuration, catalog resolution, reasoning controls, credentials, and adapter errors.
 
 ::: tip Additional settings
-The Models page exposes the API key, display name, base URL, API protocol, and each model's id, display name, context window, max output tokens, and input types, plus the reasoning levels of a model on a built-in or custom model API provider. Configure request-compatibility switches, headers, timeouts, and retry policy in `$DSH_HOME/profiles/<profile>/cordis.patch.yml`, the same document the page writes. Edit it directly, or, when the browser runs on the same machine as the server, open it with **Open configuration file** in the Settings header; the adapters re-read it on the next request, so nothing needs a restart. The subsections below cover the fields most gateways need.
+The Models page exposes the API key, display name, base URL, API protocol, and each model's id, display name, context window, max output tokens, and input types, plus the reasoning levels of a model on a built-in or custom model API provider. **Retry policy**, under **Advanced settings**, chooses whether transient errors or all errors retry, and for transient errors the retry limit and the error codes that count. Configure request-compatibility switches, headers, timeouts, and retry backoff in `$DSH_HOME/profiles/<profile>/cordis.patch.yml`, the same document the page writes. Edit it directly, or, when the browser runs on the same machine as the server, open it with **Open configuration file** in the Settings header; the adapters re-read it on the next request, so nothing needs a restart. The subsections below cover the fields most gateways need.
 
 For the standard Web UI launch with `dsh web`, `<profile>` is `web`, so the path is `$DSH_HOME/profiles/web/cordis.patch.yml`. If you launch a custom profile, use the name selected at startup instead.
 :::
@@ -80,7 +94,7 @@ These examples show config fields inside a profile patch. A Cordis config overri
 
 Pi-ai's `input` accepts `text` and `image` and applies to that model alone. An explicit nonempty selection takes priority. An omitted or empty `input` inherits the installed catalog's input types, then the route's `defaultInput`, which defaults to `[text]`. The checkboxes display these inherited values without saving an override when you merely open the row.
 
-DeepSeek treats an omitted `inputModalities` as text-only and rejects an empty list. Clearing Image also removes that model's `imagePixelBudget` and `imageTargetBytes`, because DeepSeek rejects image limits on a text-only model. Set those limits again if you later enable images and need custom limits.
+A model added in the DeepSeek editor starts with Text and Image selected and saves both. DeepSeek treats an omitted `inputModalities` as text-only and rejects an empty list. Clearing Image also removes that model's `imagePixelBudget` and `imageTargetBytes`, because DeepSeek rejects image limits on a text-only model. Set those limits again if you later enable images and need custom limits.
 
 To restore inheritance after editing the checkboxes, remove the model's `input` or `inputModalities` field from `cordis.patch.yml`. **Restore defaults** removes the entire model-catalog override, including other model edits, so use it only when you want to restore the whole catalog.
 
@@ -108,7 +122,7 @@ If every model you entered by hand takes images, set the fallback once on the ro
     providers:
       anthropic:
         modelOverrides:
-          claude-sonnet-4-5:
+          claude-sonnet-4-6:
             input: [text]
 ```
 
@@ -135,7 +149,7 @@ A model that needs a newer DeepSeek Harness fails with `CLIENT_UPGRADE_REQUIRED`
 
 The model picker offers an **Effort** menu for a model that declares reasoning levels. A built-in provider's models inherit their levels from the installed catalog, and DeepSeek's models keep the adapter's levels. A model you enter by hand declares none until you add them, so until then the Effort entry does not appear in the menu and the endpoint's own default decides whether the model thinks.
 
-On a built-in or custom model API provider, declare the levels in **Settings → Models**: edit the provider, expand the model's **Model options**, and turn on **Reasoning levels**. The rows start with off, low, medium, and high. Each row pairs a level with the **API value** sent for it, which defaults to the level name; change it only where the model provider's API documentation spells the level differently. Add or delete rows to match what the endpoint supports, keep at least one level besides off, and save. Levels declared for a built-in provider's model replace the ones it inherits. Turning the switch off removes the declaration, and a built-in provider's model then inherits its levels again.
+On a built-in or custom model API provider, declare the levels in **Settings → Models**: edit the provider, expand the model's **Model options**, and turn on **Reasoning levels**. The rows start with low, medium, and high; add an off row only for a model that can turn reasoning off. Each row pairs a level with the **API value** sent for it, which defaults to the level name; change it only where the model provider's API documentation spells the level differently. The off row's API value is optional: leave it empty unless the endpoint needs a value to turn reasoning off, such as `none`. Add or delete rows to match what the endpoint supports, keep at least one level besides off, and save. A custom provider on the Gemini API protocol accepts only minimal, low, medium, high, and xhigh, each sent under its own name, and no off. Levels declared for a built-in provider's model replace the ones it inherits. Turning the switch off removes the declaration, and a built-in provider's model then inherits its levels again.
 
 The page writes `reasoningEfforts` in `$DSH_HOME/profiles/<profile>/cordis.patch.yml`, where you can also declare the levels directly:
 
@@ -156,9 +170,9 @@ The page writes `reasoningEfforts` in `$DSH_HOME/profiles/<profile>/cordis.patch
               max: max
 ```
 
-Each key is a level the menu offers, and its value is the spelling sent on the wire as `reasoning_effort`, so `max: xhigh` renames a level for a gateway with its own vocabulary. Only `off` may stay empty, because for most endpoints not thinking is the parameter's absence. The route's `reasoning` is the level used while a session has picked none; choosing an effort in the picker saves it, with the model, as the default for new sessions.
+Each key is a level the menu offers, and its value is the spelling sent on the wire as `reasoning_effort`, so `max: xhigh` renames a level for a gateway with its own vocabulary. Declare `off` only for a model that can turn reasoning off; it is the one level whose value may stay empty. The route's `reasoning` is the level used while a session has picked none. Without it, a model that declares `off` starts at off, and any other model has no starting level. Choosing an effort in the picker saves it, with the model, as the default for new sessions.
 
-An `off` left empty sends nothing, which only stops a model that thinks on request; an `off` given a value sends that value as `reasoning_effort` instead. A model that thinks unless told not to — DeepSeek V4 behind an OpenAI-compatible gateway, for example — needs `compat.thinkingFormat: deepseek`, which makes `off` send `thinking: {type: disabled}` and every other level send `thinking: {type: enabled}` beside the effort:
+What an empty `off` sends depends on the route's API protocol: `openai-responses` sends `reasoning.effort: "none"`, `anthropic-messages` sends `thinking: {type: disabled}`, and `openai-completions` sends nothing, which only stops a model that thinks on request. On the two OpenAI protocols an `off` given a value sends that value instead. A model that rejects the instruction fails every request that selects off or names no effort, so remove `off` from it. Without `off`, a request that names no effort carries no reasoning parameter on `openai-responses`, `anthropic-messages`, and `openai-completions`, which leaves the level to the endpoint. The exceptions are the `zai`, `qwen`, and `qwen-chat-template` values of `compat.thinkingFormat` and the Gemini protocol, which send their own off or lowest-level field whether or not `off` is declared. On `openai-completions`, a model that thinks unless told not to — DeepSeek V4 behind an OpenAI-compatible gateway, for example — needs `compat.thinkingFormat: deepseek`, which makes `off` send `thinking: {type: disabled}` and every other level send `thinking: {type: enabled}` beside the effort:
 
 ```yaml
         models:
@@ -171,7 +185,7 @@ An `off` left empty sends nothing, which only stops a model that thinks on reque
               max: max
 ```
 
-A built-in provider's model whose gateway does not reason loses its levels with `reasoningEfforts: false` under `modelOverrides`; selecting an effort for it is then refused as `UNSUPPORTED_REASONING_EFFORT`. DeepSeek's own route needs none of this: its models already offer `off`, `low`, `high`, and `max`, and `llm-deepseek.reasoningEffort` sets the default the picker starts from:
+A built-in provider's model whose gateway does not reason loses its levels with `reasoningEfforts: false` under `modelOverrides`; selecting an effort for it is then refused as `UNSUPPORTED_REASONING_EFFORT`. DeepSeek's own route needs none of this: its models already offer `low`, `high`, and `max` in the picker, and `llm-deepseek.reasoningEffort` sets the default the picker starts from; `off` appears in the picker only as that default:
 
 ```yaml
 - id: llm-deepseek
@@ -183,7 +197,7 @@ A built-in provider's model whose gateway does not reason loses its levels with 
 
 A gateway can hold a working key at a reachable address and still refuse every request. pi-ai decides the shape of a request — which role carries the system prompt, which field caps the output, how a thinking level travels — from the endpoint's URL, and an address it does not recognize is addressed as though it were OpenAI itself. Most OpenAI-compatible gateways refuse at least one thing OpenAI accepts.
 
-Two account for most of it. A model that declares reasoning has its system prompt sent as `role: "developer"`, which many gateways reject outright, and the output cap is sent as `max_completion_tokens`, which a server that only knows `max_tokens` refuses. The form has no field for either; correct them on the route in `$DSH_HOME/profiles/<profile>/cordis.patch.yml`:
+Two account for most of it. On `openai-completions` the output cap is sent as `max_completion_tokens`, which a server that only knows `max_tokens` refuses. On the Responses protocols a model that declares reasoning has its system prompt sent as `role: "developer"`, which many gateways reject outright; `openai-completions` sends that role only to `api.openai.com` and `system` to every other address. The form has no field for either; correct them on the route in `$DSH_HOME/profiles/<profile>/cordis.patch.yml`:
 
 ```yaml
 - id: llm-pi-ai
@@ -194,7 +208,6 @@ Two account for most of it. A model that declares reasoning has its system promp
         api: openai-completions
         baseURL: https://gateway.example/v1
         compat:
-          supportsDeveloperRole: false
           maxTokensField: max_tokens
         models:
           - id: my-model
@@ -240,12 +253,18 @@ The Models page lists such a provider beside your own and opens it with the sett
 
 - **`MISSING_CREDENTIAL`** — Store the provider key through the Models page or supply the referenced environment variable.
 - **`UNKNOWN_MODEL`** — Select a configured model or add the missing model to the custom provider.
-- **Fetching available models returns 401** — Check the key. Model discovery calls the OpenAI-compatible `GET /models` endpoint; enter models manually for endpoints that do not provide it.
+- **A built-in provider cannot serve a model you added by hand** — The installed catalog does not list the model, and that provider's models use more than one API protocol, so dsh cannot tell which protocol the new model speaks. Add the model through **Custom model API** instead, with the provider's base URL and the protocol that model's endpoint speaks.
+- **Fetching available models returns 401** — Check the key. Model discovery asks the listing endpoint of the provider's API protocol: `GET {baseURL}/models` with a bearer key for the two OpenAI protocols, `GET /v1/models` with `x-api-key` for Anthropic Messages, and `GET {baseURL}/models` with `x-goog-api-key` for the Gemini API. Enter models manually for endpoints that provide none.
 - **Fetching available models reports neither a `data` array nor a `models` object** — The endpoint's listing is in a format discovery does not read. Enter the models by hand.
-- **The gateway refuses every request although the key and URL are right** — Its request shape differs from OpenAI's. Start with `compat.supportsDeveloperRole: false` and `compat.maxTokensField: max_tokens` on the route.
-- **Only reasoning models fail** — pi-ai sends their system prompt as the `developer` role, which the gateway rejects. Set `compat.supportsDeveloperRole: false`.
+- **The gateway refuses every request although the key and URL are right** — Its request shape differs from OpenAI's. Start with `compat.maxTokensField: max_tokens` on an `openai-completions` route and `compat.supportsDeveloperRole: false` on a Responses route.
+- **Only reasoning models fail** — On a Responses route pi-ai sends their system prompt as the `developer` role, which the gateway rejects; set `compat.supportsDeveloperRole: false`. An `openai-completions` route outside `api.openai.com` sends `system`; set `compat.supportsDeveloperRole: true` for a gateway that requires `developer`.
 - **The Effort menu does not appear for a model you entered by hand** — It declares no levels. Turn on **Reasoning levels** in the model's **Model options**, or add `reasoningEfforts` to the model in `cordis.patch.yml`.
-- **`off` does not stop a DeepSeek model from thinking** — An empty `off` sends no reasoning field at all, and an endpoint that thinks by default keeps thinking. Set `compat.thinkingFormat: deepseek` on the model or the route.
+- **A request fails because the model rejects `none` or disabled thinking** — The model declares `off` but cannot turn reasoning off. Delete its Off row in **Model options**, or remove `off` from its `reasoningEfforts`. Then choose another reasoning level for the model in the model picker: an Off chosen earlier stays saved, and requests fail with `UNSUPPORTED_REASONING_EFFORT` until it is replaced.
+- **`off` does not stop a DeepSeek model from thinking** — On `openai-completions` an empty `off` sends no reasoning field at all, and an endpoint that thinks by default keeps thinking. Set `compat.thinkingFormat: deepseek` on the model or the route.
+- **A Claude model behind a gateway rejects a request with an invalid thinking `signature` after a skill or plugin adds tools** — The route sent the changed tool list in `tools`, and the endpoint refuses the thinking block created under the earlier list. When the gateway forwards Anthropic's `tool_addition` blocks and the `inline-tools-2026-09-15` beta, set `compat.supportsMidConvoSystemMessages: true` and `compat.supportsMidConvoToolChanges: true` on the route or the model. The tool list then stays the same, and each change is sent in a later message.
+- **A gateway behind a built-in Anthropic provider rejects `tool_addition` or `tool_removal` after tools change** — The installed catalog declares that the model accepts tool changes in history, and the gateway does not forward them. Set `compat.supportsMidConvoToolChanges: false` on the route; it then sends the current tool list on every request.
+- **A Gemini 3 or later model behind a custom route does not follow the chosen reasoning level** — For a model the installed catalog does not list, pi-ai recognizes the Gemini version by the model ID. With an ID it does not recognize, such as `gemini-helium`, it sends a token budget and no tool call IDs, the request form of Gemini 2.5. Set `compat.thinkingConfig: level` and `compat.requiresToolCallId: true` on the model.
 - **A compat switch is refused as having no value** — A key written with nothing after the colon. Give it a value, or remove the key to keep the installed catalog's.
 - **An image is refused before sending** — The model declares no image modality. Give a custom provider's model `input: [text, image]`; on DeepSeek's own route, select an image-capable entry from the configured catalog (`deepseek-flash` by default) and confirm that your gateway serves that model with image input.
-- **The provider rejects a request carrying an image** — The model declares images its endpoint does not actually serve. Remove `image` from whichever list granted it — the model's `input`, or the route's `defaultInput` — then start a new session: the attached image stays in the session log, so the same request repeats until the session moves off it.
+- **The provider rejects the image dimensions.** In `cordis.patch.yml`, set `requestImageMaxDimension` on the pi-ai provider to a pixel limit the endpoint accepts for both width and height. Without this setting, each dimension uses its model catalog limit or 2000 pixels if missing.
+- **The provider reports that the model does not accept images.** Remove `image` from the model's `input` or the route's `defaultInput`, whichever enabled it. Start a new session because the original session still contains the image and may fail again.
