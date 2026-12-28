@@ -200,9 +200,11 @@ so you can review and edit it before sending the prompt.
 <a id="threads"></a>
 <a id="chats"></a>
 
-## Prompting examples for Chat
+<a id="prompting-examples-for-chat"></a>
 
-Use Chat for questions, ideas, drafts, and everyday decisions. Start with the
+## Ask for a quick answer
+
+Use **Instant** for questions, ideas, drafts, and everyday decisions. Start with the
 outcome you want, then add detail only when it changes the answer.
 
 ### Understand a topic
@@ -241,22 +243,26 @@ ingredients across meals, and finish with one consolidated shopping list.
 <a id="prompting-for-work"></a>
 <a id="prompting-in-work-mode"></a>
 
-## Prompting for ChatGPT Work
+<a id="prompting-for-chatgpt-work"></a>
 
-Use Chat for quick questions, short rewrites, brainstorming, and lightweight
-drafts. Use ChatGPT Work for tasks that draw on different sources or tools, involve a
-sequence of steps, make changes, or produce a larger deliverable.
+## Give ChatGPT a multi-step task
 
-In ChatGPT Work, describe the result you need, provide the source material, name
+Consider a higher [reasoning setting](https://learn.chatgpt.com/docs/get-started-with-chatgpt#choose-how-you-want-to-work)
+for tasks that draw on different sources or tools, involve a
+sequence of steps, or produce a file you want to use.
+
+Describe the result you need, provide the source material, name
 the audience, and explain how you'll review the work. Ask ChatGPT to plan,
 gather the needed information, create files, and check them before it finishes.
 
 <a id="use-work-efficiently"></a>
 <a id="use-work-mode-efficiently"></a>
 
-### Use ChatGPT Work efficiently
+<a id="use-chatgpt-work-efficiently"></a>
 
-ChatGPT Work is useful for time-consuming or recurring tasks, or for finished files you
+### Scope the task
+
+Higher effort is useful for time-consuming or recurring tasks, or for finished files you
 can reuse. A task that uses more credits can still be worthwhile if it saves
 time, improves quality, or helps you make an important decision.
 
@@ -317,8 +323,9 @@ A useful Codex prompt names the behavior you want, points to the relevant code o
 reproduction steps, preserves important constraints, and says how to verify the
 change.
 
-For GPT-6.2 guidance on reasoning effort, subagents, and visual work, see
-[Prompting GPT-6.2 in Codex](https://learn.chatgpt.com/guides/prompting-gpt-6-2-astra).
+Start with [GPT-6.2 Sol](https://learn.chatgpt.com/docs/models?surface=app#app-gpt-62-sol) for everyday coding.
+For a bug that spans several services, try [GPT-6.3 Astra](https://learn.chatgpt.com/docs/models?surface=app#app-gpt-63-astra)
+and ask it to trace the failure, fix it, and verify the result.
 
 <a id="goal-mode"></a>
 
